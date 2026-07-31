@@ -17,7 +17,7 @@ flowchart TB
 
     subgraph server["🖥️ ONE SMALL CLOUD SERVER"]
         direction TB
-        sched[⏰ Scheduler<br/>~70 jobs/day]
+        sched[⏰ Scheduler<br/>~75 jobs/day]
 
         subgraph lanes["THREE CONTENT LANES (+ ops)"]
             em[💼 WORK lane<br/>23 scheduled jobs]

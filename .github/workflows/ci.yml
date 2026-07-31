@@ -19,7 +19,7 @@ jobs:
       - name: Standalone examples run (no keys, no network)
         run: |
           set -e
-          for f in sitrep_readiness fleet_health self_heal_watchdog pm_decision_loop; do
+          for f in sitrep_readiness fleet_health self_heal_watchdog pm_decision_loop corrections_ledger; do
             echo "=== examples/$f.py ==="
             python "examples/$f.py"
           done

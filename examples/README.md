@@ -40,5 +40,6 @@ The actual scripts behind [docs/09 (the ops lane)](../docs/09-the-ops-lane.md) a
 | File | Runs? | What it is |
 |------|:-----:|------------|
 | [`pm_decision_loop.py`](pm_decision_loop.py) | ▶️ | Sketch of the AI portfolio manager's daily decision: cheap signal-gather → budget-capped deliberation → commit weights → memo ([docs/14](../docs/14-the-ai-pm.md)). Stubbed model calls. |
+| [`corrections_ledger.py`](corrections_ledger.py) | ▶️ | The standing-corrections ledger from [chapter 25](../docs/25-the-corrections-loop.md): deterministic writer, dedup, retraction that also keeps a stale mirror suppressible, atomic writes |
 
 **Key:** ▶️ runs as-is offline (standard library, sample data built in, verified in CI) · 🔌 needs the live fleet, a running memory service, or arguments · 📖 illustrative excerpt, read it rather than run it.

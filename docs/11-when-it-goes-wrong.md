@@ -2,7 +2,7 @@
 
 Every other page here explains how the fleet *works*. This one is the opposite, and it's the most honest page in the repo: **a gallery of real ways it has failed**, and how each was caught.
 
-The whole design assumes the AI will sometimes be wrong. So the interesting question was never "will it break?" but "**when it breaks, will I find out, and how bad is the blast radius?**" Here are four real ones.
+The whole design assumes the AI will sometimes be wrong. So the interesting question was never "will it break?" but "**when it breaks, will I find out, and how bad is the blast radius?**" Here are five real ones.
 
 ---
 
@@ -46,14 +46,25 @@ The whole design assumes the AI will sometimes be wrong. So the interesting ques
 
 ---
 
-## The pattern across all four
+## 5. The sanitizer that was imported but never called
 
-None of these were caught by the AI being smarter. They were caught by **deterministic guardrails around** the AI (the real code is in [`examples/`](../examples/)):
+**What happened.** A hand-maintained facts file (household state the family lane grounds itself in) turned out to contain personal identifiers that should never leave the machine, and two scripts were interpolating it raw into prompts bound for third-party model providers. A scrubber module was written, reviewed, and deployed the same day. The catch: in one of the two scripts, the fix updated the import line and one call site, and missed the second call site. The scrubber sat **imported and never called** on the path that mattered most, and the raw text kept flowing for several more runs while everything looked fixed.
+
+**How it was caught.** An adversarial code review of the "completed" fix, with an explicit instruction to verify behavior rather than trust the diff. The reviewer grepped for the function **call**, not the import, found zero calls on the hot path, and reproduced the leak from the live prompt builder.
+
+**The lesson.** An import is a claim; a call is a fact. When a fix routes data through a new safety layer, verify the layer **executes on every path**, not that it exists. The grep that settles it is for the call site, and the test that settles it is running the real pipeline and asserting the sensitive string is absent from its output. (The redaction layer this produced is now part of the standing data boundary in [24 · What the agents can and cannot see](24-data-boundaries.md).)
+
+---
+
+## The pattern across all five
+
+Four of these were caught by the AI being watched, not by the AI being smarter: **deterministic guardrails around** the model (the real code is in [`examples/`](../examples/)). The fifth was caught by a review that was explicitly told to verify behavior instead of reading the diff, which is a guardrail made of process rather than code:
 
 - a linter that knows the real tools ([`skill_lint.py`](../examples/skill_lint.py)),
 - a quality counter, not just an uptime check ([`sitrep_readiness.py`](../examples/sitrep_readiness.py)),
 - a status ledger plus a plain-language reporter ([`fleet_health.py`](../examples/fleet_health.py)),
-- a watchdog with a short whitelist of safe repairs ([`self_heal_watchdog.py`](../examples/self_heal_watchdog.py)).
+- a watchdog with a short whitelist of safe repairs ([`self_heal_watchdog.py`](../examples/self_heal_watchdog.py)),
+- and, for #5, a standing rule with no code file at all: when a fix routes data through a new layer, grep for the **call**, not the import, and rerun the real pipeline before believing the diff.
 
 That's the whole philosophy: treat the AI as a **capable but fallible junior**, and spend your engineering effort on the rails that catch it. ([Design principles](05-design-principles.md).)
 

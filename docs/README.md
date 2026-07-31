@@ -16,7 +16,7 @@ This is the complete index. The [front page](../README.md) features the highligh
 
 | Chapter | What it shows |
 |---------|---------------|
-| [06 · The schedule](06-the-schedule.md) | Every scheduled job (all ~70), how they connect, and how Telegram delivery works |
+| [06 · The schedule](06-the-schedule.md) | Every scheduled job (all ~75), how they connect, and how Telegram delivery works |
 | [07 · How I built this](07-how-i-built-this.md) | The honest build story, stack, what took the time, and advice if you want to try |
 | [08 · The fleet map](08-the-fleet-map.md) | The whole system at a glance, then each lane up close, every connection, and which ones ping Telegram |
 | [09 · The ops lane](09-the-ops-lane.md) | The fleet that watches the fleet: a command-centre readiness board, an hourly self-healing watchdog, and an "on-call SRE" ops bot |
@@ -45,6 +45,7 @@ This is the complete index. The [front page](../README.md) features the highligh
 | [20 · The study companion](20-the-study-companion.md) | A model panel writes citation-checked weekly course notes, notices when a course ends, writes its capstone, and keeps the calendar true |
 | [21 · Evals as tripwires](21-evals-as-tripwires.md) | The day all four bots went quietly wrong, and the labeled regression suite that now guards the fleet |
 | [22 · The queue that learns my taste](22-the-queue-that-learns-my-taste.md) | A shared podcast listen-queue I rate in plain words, so the fleet stops guessing what I want and learns it from my own verdicts |
+| [25 · The corrections loop](25-the-corrections-loop.md) | The write-once corrections ledger, the injection point the model can't skip, planted-contradiction obedience tests, and the shadow-mode suppressor |
 
 ## The code and visuals
 

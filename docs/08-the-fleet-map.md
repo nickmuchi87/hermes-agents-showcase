@@ -20,7 +20,7 @@ If you only look at one diagram in this repo, make it this one. (The [schedule](
 
 ## The whole fleet, on one page
 
-The fleet is ~70 jobs, so one all-in-one graph renders too small to read on GitHub. So here it is in **two zooms**: first the *shape* of the whole thing, then **each content lane up close** with every job. Same colour key throughout, **green = pings my phone**, purple = AI/agent, grey = free plumbing, amber = shared memory, blue = Telegram bots.
+The fleet is ~75 jobs, so one all-in-one graph renders too small to read on GitHub. So here it is in **two zooms**: first the *shape* of the whole thing, then **each content lane up close** with every job. Same colour key throughout, **green = pings my phone**, purple = AI/agent, grey = free plumbing, amber = shared memory, blue = Telegram bots.
 
 ### Zoom 1, the shape of the whole fleet
 
@@ -243,7 +243,7 @@ flowchart TB
 
 > The **ops lane** (the 4th, supervisory one, 15 jobs) has its own close-up in [09 · The ops lane](09-the-ops-lane.md).
 
-**Green nodes ping my phone.** Purple nodes think (AI). Grey nodes are free plumbing into the amber memory store. That's the whole fleet: ~70 jobs, and only the briefs, digests and alerts ever interrupt me, the watchers stay silent.
+**Green nodes ping my phone.** Purple nodes think (AI). Grey nodes are free plumbing into the amber memory store. That's the whole fleet: ~75 jobs, and only the briefs, digests and alerts ever interrupt me, the watchers stay silent.
 
 ---
 

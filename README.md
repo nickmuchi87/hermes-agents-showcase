@@ -6,7 +6,7 @@
 
 I'm a fixed-income portfolio manager, a part-time Wharton EMBA student, and a dad who just relocated a family across the world. Three different lives, three different streams of email/calendars/documents/news, and not enough hours.
 
-So I built the fleet: **three user-facing agents run my work, school, and family workflows. A fourth, supervisory agent watches the fleet itself**, fixing the safe stuff on its own and asking me about the rest. Together they run about 70 scheduled jobs a day, but stay silent unless something actually needs me.
+So I built the fleet: **three user-facing agents run my work, school, and family workflows. A fourth, supervisory agent watches the fleet itself**, fixing the safe stuff on its own and asking me about the rest. Together they run about 75 scheduled jobs a day, but stay silent unless something actually needs me.
 
 This is not a product or a clone-and-run template. It is a **field guide** to what worked, what failed, what it costs, and the guardrails that make always-on agents tolerable in real life. It is deliberately written for a **non-technical reader**. If you've heard "AI agents" and thought *"...okay but what does that actually mean in practice?"*, this is for you.
 
@@ -14,7 +14,7 @@ This is not a product or a clone-and-run template. It is a **field guide** to wh
 
 ## The one-paragraph version
 
-Each agent ("lane") is a long-running program that wakes up on a schedule, gathers information from my email/calendar/documents/news feeds, runs it through a large language model (the same kind of AI behind ChatGPT/Claude) with a **specific job description and memory**, and then sends me a short, human Telegram message, only when something's worth my attention. The fleet does this on its own, ~70 scheduled jobs a day, across three separate content "lanes" so my work brain, school brain, and family brain never bleed into each other, while the fourth lane watches the other three.
+Each agent ("lane") is a long-running program that wakes up on a schedule, gathers information from my email/calendar/documents/news feeds, runs it through a large language model (the same kind of AI behind ChatGPT/Claude) with a **specific job description and memory**, and then sends me a short, human Telegram message, only when something's worth my attention. The fleet does this on its own, ~75 scheduled jobs a day, across three separate content "lanes" so my work brain, school brain, and family brain never bleed into each other, while the fourth lane watches the other three.
 
 ```
    📨 emails        📅 calendars       📰 news/RSS        📑 documents
@@ -53,7 +53,7 @@ Same underlying AI, four different **"job descriptions" + memories + data source
 |------|------|---------|----------------|
 | 💼 **Work** (`em`) | EM sovereign-credit chief-of-staff | Financial press, IMF, rating agencies, EM podcasts, research | "Morning brief: Nigeria OW under pressure, Brent <$90; S&P upgraded SA outlook." |
 | 🎓 **MBA** (`wemba`) | EMBA study partner | Google Drive coursework, Wharton email, class calendar, Canvas | "Pre-class brief: OIDD 6360 case due Thu; a podcast this week maps to your scaling-ops paper." |
-| 👨‍👩‍👧 **Family** (`family`) | Household logistics assistant | School emails + newsletters, settling-in tasks, family calendar | "School newsletter: swimming carnival Friday, permission slip due Wednesday. Added to your list." |
+| 👨‍👩‍👧 **Family** (`family`) | Household logistics assistant | School emails + newsletters, settling-in tasks, family calendar | "School newsletter: school sports day Friday, permission slip due Wednesday. Added to your list." |
 | 🛟 **Ops** (`ops`) | On-call SRE for the fleet | The other three lanes' jobs, feeds, and services | "Repaired a torn login token at 22:00; everything else green." |
 
 Everything reaches me the same way: **separate Telegram bots**, one per lane, and only when something's worth my attention.
@@ -79,7 +79,7 @@ Everything reaches me the same way: **separate Telegram bots**, one per lane, an
 
 ## Where to start
 
-The full field guide is **22 chapters**: the [complete index is in `docs/`](docs/README.md). The highlights:
+The full field guide is **25 chapters**: the [complete index is in `docs/`](docs/README.md). The highlights:
 
 | Featured chapter | Why read it |
 |------------------|-------------|
@@ -91,6 +91,8 @@ The full field guide is **22 chapters**: the [complete index is in `docs/`](docs
 | [21 · Evals as tripwires](docs/21-evals-as-tripwires.md) | The day all four bots went quietly wrong, and the regression suite that now guards the fleet |
 | [22 · The queue that learns my taste](docs/22-the-queue-that-learns-my-taste.md) | The fleet stops guessing what I want and learns it from my own plain-word verdicts |
 | [23 · The fleet by the numbers](docs/23-the-fleet-by-the-numbers.md) | A 30-day operating snapshot from the fleet's own ledgers: runs, health, incidents, cost |
+| [24 · What the agents can and cannot see](docs/24-data-boundaries.md) | The data boundaries: what enters each lane, what never enters, and what leaves the server |
+| [25 · The corrections loop](docs/25-the-corrections-loop.md) | Teaching the fleet to take a correction: a ledger the model can't write to, proof it obeys, and the dry run that saved the rent |
 
 ### A reading path, by who you are
 
@@ -119,7 +121,7 @@ Built on [Hermes Agent](https://hermes-agent.nousresearch.com) (an open agent ru
 
 ## Where to go next
 
-- 📖 **Read the field guide:** the [full 22-chapter index](docs/README.md).
+- 📖 **Read the field guide:** the [full 25-chapter index](docs/README.md).
 - 🧪 **Run the examples:** several of the sanitized scripts in [`examples/`](examples/) run as-is, no keys or setup needed; see the [examples README](examples/README.md).
 - 🛠️ **Build your own:** start with [07 · How I built this](docs/07-how-i-built-this.md).
 

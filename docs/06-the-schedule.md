@@ -196,7 +196,7 @@ flowchart LR
     sun --> dawn
 ```
 
-Roughly: **morning = brief me**, **daytime = catch anything urgent**, **evening = wrap up**, **night = the fleet checks its own health**, **Sunday = the deeper weekly thinking**. Same loop every day, ~70 jobs, one small server, a few dollars a month.
+Roughly: **morning = brief me**, **daytime = catch anything urgent**, **evening = wrap up**, **night = the fleet checks its own health**, **Sunday = the deeper weekly thinking**. Same loop every day, ~75 jobs, one small server, a few dollars a month.
 
 ---
 
