@@ -1,6 +1,6 @@
 # 25 · The corrections loop: teaching the fleet to take a correction
 
-Every long-running agent system eventually produces the most trust-destroying failure there is: **it tells you something you already corrected.** "The uniform is bought, stop raising it." Two weeks later: *"Reminder: buy the school uniform."* One of those and you stop reading the briefs.
+Every long-running agent system eventually produces the most trust-destroying failure there is: **it tells you something you already corrected.** "That errand is done, stop raising it." Two weeks later: *"Reminder: that errand."* One of those and you stop reading the briefs.
 
 This chapter is about the loop that fixes it: how a correction I type once becomes something every future brief actually obeys, how I proved the obedience is real rather than hoped for, and the two places where measuring first saved me from shipping something worse than the problem.
 

@@ -116,8 +116,8 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as d:
         led = Ledger(os.path.join(d, "corrections.json"))
 
-        print("1.", led.add("The uniform is bought. Do not raise it again."))
-        print("2.", led.add("the uniform is BOUGHT!! do not raise it again"), "(dedup)")
+        print("1.", led.add("The insurance renewal is done. Do not raise it again."))
+        print("2.", led.add("the insurance renewal is DONE!! do not raise it again"), "(dedup)")
         print("3.", led.add("The next rate decision is the 12th, not the 11th."))
         print()
         print(led.ground_truth_block())
@@ -127,7 +127,7 @@ def main() -> None:
         print("5. retracted list now holds:", doc["retracted"][0][:40], "...")
         print("6. block after retraction:")
         print(led.ground_truth_block())
-        assert "uniform" not in led.ground_truth_block()
+        assert "insurance" not in led.ground_truth_block()
         assert "rate decision" in led.ground_truth_block()
         print()
         print("ok: retraction removed the fact everywhere the composer looks")
