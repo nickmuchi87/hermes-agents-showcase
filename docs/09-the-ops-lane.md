@@ -1,12 +1,12 @@
 # 9 · The ops lane: the fleet that watches the fleet
 
-Sixty-plus jobs run every day on a small server I don't look at. Things *will* break, a feed goes stale, a login token gets corrupted, a model returns an empty response at 1am. The dangerous failure isn't the one that pages me; it's the one that **fails silently** and I find out three days later that my morning brief has been blank.
+Eighty-odd jobs run every day on a small server I don't look at. Things *will* break, a feed goes stale, a login token gets corrupted, a model returns an empty response at 1am. The dangerous failure isn't the one that pages me; it's the one that **fails silently** and I find out three days later that my morning brief has been blank.
 
-So the fleet has a **fourth lane** whose only job is to watch the other three. It has three parts, escalating in autonomy:
+So the fleet has a **supervisory lane**, the fifth, whose only job is to watch the others. It has three parts, escalating in autonomy:
 
 1. **A command centre**: one command, a full readiness picture.
 2. **A self-healing watchdog**: fixes the safe stuff on its own, hourly.
-3. **An ops bot**: a fourth Telegram bot I can *ask* "what's broken?", that proposes fixes for the risky stuff.
+3. **An ops bot**: a separate Telegram bot I can *ask* "what's broken?", that proposes fixes for the risky stuff.
 
 The thread running through all three is a single hard rule: **fix what's safe and reversible; ask before anything else.** That boundary is the whole design.
 
@@ -90,7 +90,7 @@ That last point is important enough to be its own section.
 
 ## 3 · The ops bot: an on-call SRE I can talk to
 
-The watchdog is the *automatic* face of fleet health. The **ops bot** is the *interactive* one, a fourth Telegram bot, separate from work / MBA / family, that is explicitly **not a content lane** (ask it about Egypt's IMF program and it tells you to go talk to the work bot). It's the same intelligence as the watchdog, but conversational:
+The watchdog is the *automatic* face of fleet health. The **ops bot** is the *interactive* one, a fifth Telegram bot, separate from work / MBA / family / admin, that is explicitly **not a content lane** (ask it about a rating action and it tells you to go talk to the work bot). It's the same intelligence as the watchdog, but conversational:
 
 ```mermaid
 flowchart LR
@@ -138,26 +138,30 @@ This is the most important idea in the whole repo, applied to the riskiest lane:
 
 ## How the ops lane connects to the rest
 
-It sits *above* the three content lanes and reads their health, rather than alongside them producing content:
+It sits *above* the content lanes and reads their health, rather than alongside them producing content:
 
 ```mermaid
 flowchart TB
-    subgraph content["the three content lanes"]
+    subgraph content["the content lanes it watches"]
         direction LR
         em["💼 Work"]
         wemba["🎓 MBA"]
         fam["👨‍👩‍👧 Family"]
     end
+    tax["🧾 Admin<br/>(newest, not yet watched)"]:::dim
     content -->|"job ledgers:<br/>last status / error / run-time"| ops["🛟 OPS lane<br/>watchdog (hourly) + ops bot (/health)"]
     ops -->|"safe auto-fix:<br/>repair token · retry job"| content
     ops -->|"can't fix safely →"| phone["📱 ops bot pings me<br/>'needs you: …'"]
     phone -->|"'yes, restart it'"| ops
 
     classDef o fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
+    classDef dim fill:#fafafa,stroke:#bdbdbd,color:#757575,stroke-dasharray: 4 3;
     class ops o;
 ```
 
-The three lanes look after my work, school, and family. The ops lane looks after **them**: quietly fixing what it safely can, and tapping me on the shoulder, in plain language, for the rest.
+The content lanes look after my work, school, family, and paperwork. The ops lane looks after **them**: quietly fixing what it safely can, and tapping me on the shoulder, in plain language, for the rest.
+
+> **One honest gap (August 2026).** The watchdog, the readiness board, and the cron-failure sweep each carry a hardcoded list of the lanes they watch, and that list is still the original four. The admin lane went live in August and is not on it yet, so a silent failure there would be caught by nothing but me noticing. It's a one-line fix in three files and it's on the list; it's here because "the ops lane watches everything" would be a nicer sentence than the true one.
 
 ## See the real code
 

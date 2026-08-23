@@ -2,7 +2,7 @@
 
 Every other page here explains how the fleet *works*. This one is the opposite, and it's the most honest page in the repo: **a gallery of real ways it has failed**, and how each was caught.
 
-The whole design assumes the AI will sometimes be wrong. So the interesting question was never "will it break?" but "**when it breaks, will I find out, and how bad is the blast radius?**" Here are five real ones.
+The whole design assumes the AI will sometimes be wrong. So the interesting question was never "will it break?" but "**when it breaks, will I find out, and how bad is the blast radius?**" Here are eight real ones, in the order they happened.
 
 ---
 
@@ -56,15 +56,50 @@ The whole design assumes the AI will sometimes be wrong. So the interesting ques
 
 ---
 
-## The pattern across all five
+## 6. The upgrade that took all four lanes down, fifty alerts at a time
 
-Four of these were caught by the AI being watched, not by the AI being smarter: **deterministic guardrails around** the model (the real code is in [`examples/`](../examples/)). The fifth was caught by a review that was explicitly told to verify behavior instead of reading the diff, which is a guardrail made of process rather than code:
+**What happened.** The agent runtime keeps a few local patches on top of the upstream code. When upstream updates, a small script re-applies them before each lane starts. One morning an update landed, one patch no longer applied cleanly, and the re-apply tool did something I hadn't read the manual for: on a conflict it **writes the conflict markers into the source file and leaves it there**, *then* reports failure. The script treated failure as "log it and alert", so a core config module now literally contained `<<<<<<< ours` on a line by itself. That's a syntax error. Every lane imports that module on startup, so every lane died on import, the service manager restarted each one six times, each restart re-ran the patch step, and each re-run sent another alert. Four lanes, six restarts, two conflicting patches: about fifty identical messages, and behind them, **no morning brief, no family alerts, no study brief**, for the best part of an hour.
+
+**How it was caught.** By the noise, honestly. Fifty copies of the same alert are hard to miss, and the first thing I checked was not the patch but the service status, which is where the real headline was.
+
+**The lesson.** Two, actually. First, a tool that fails *after* mutating state needs its caller to undo the mutation; "non-zero exit" is not the same as "nothing happened". The script now reverts the patch's own target files on conflict, so a bad patch leaves the tree clean and the lane starts without it. Second, **an alert with no dedup is a denial-of-service on your own attention**: the fifty messages made the incident feel like a patch problem when it was an outage. The alert now fires once per conflict per hour, and the very next thing it says is whether the lane is up.
+
+---
+
+## 7. The fallback that was too good at its job
+
+**What happened.** The heaviest thinking in the fleet runs through a flat-rate subscription to a frontier model, via that model's own command-line tool ([many minds, one call](18-many-minds-one-call.md)). One day the subscription's login token was **revoked server-side** while its printed expiry date was still two days in the future. The code's pre-flight check decodes that expiry and compares it to the clock, so it passed the token every time, and every call then failed with *"your refresh token was revoked"*. By design, anything that calls that tier falls back to a cheaper model on error, so **every brief still landed on time**. Only their quality dropped: the chair that arbitrates the council, the critic that re-reads briefs against their sources, the on-demand `deep:` answers, all quietly running on the understudy. For about sixteen hours, nothing surfaced it.
+
+**How it was caught.** A human noticing the `deep:` answers were thinner than usual, and going to look.
+
+**The lesson.** **Expiry and validity are different questions.** Decoding an expiry answers "has this aged out", never "has the issuer killed it"; revocation is invisible client-side, and the only signal is the provider's error text on a real call. So the pre-flight check stays (it's free and catches the aged-out case), *and* the post-call error is now classified for revocation markers, and both route to the same "re-run the login" outcome. The wider rule is the one that stings: **a fail-safe tier is invisible when it dies.** Anything that degrades gracefully needs a staleness tripwire on its own audit log, sized off the longest *observed* healthy gap (here 23½ hours, so the threshold is 30), not a round number someone liked.
+
+---
+
+## 8. The bill that went quiet, and the bot that blamed the wrong thing
+
+**What happened.** The family lane's job is partly to make sure bills get paid. A regulator's annual review fee fell due and was missed; the late fee was larger than the fee. When I asked the family bot what had happened, it told me confidently that the sender **"wasn't on the watch list"**. That was false. The sender, the entity, and the words "invoice" and "overdue" had all been in the sweep's prompt for weeks, and the sweep's own run logs showed it had *found* the email, pushed one limp line about it, and then on two later runs reasoned *"already an open item in the ledger, not a new arrival, so I won't re-flag it"* and gone silent. The bot diagnosed its own failure without reading its own logs.
+
+The real causes were two, and neither was the watch list. In code, the nudge logic was an old ask-once version: anything more than fourteen days overdue was **silenced forever** after a single ask, which is sensible for "renew the library card" and catastrophic for money. In the prompt, a skill rule about not nagging over stale action items had been used by the model to *justify* the silence, cross-referenced against a frozen list of open items that was itself three weeks stale.
+
+**How it was caught.** The late fee. Then, to find the real cause, grepping the `## Response` half of each run's output file rather than the file as a whole, because the prompt is echoed into the same file and a naive grep hits the prompt and reports a false "it was watching for that".
+
+**The lesson.** Three. **Money is never stale**: bills and anything flagged high-stakes are now exempt from the ask-budget and keep being asked about every few days until the item is closed; closing the task is the only thing that stops it. **Switching that on naively would have re-fired every long-dead task at once** (31 nudges in one brief against the live ledger, mostly June junk), so the exemption is by category, and ancient non-money tasks keep the old one-ask silence on purpose. And **verify a bot's post-mortem before believing it**: an agent explaining its own failure is generating a plausible story, not reading a log, unless you make it read the log. The `inbox_sweep` job and the monthly `bill_reconciliation` in the [schedule](06-the-schedule.md) are the shape this left behind.
+
+---
+
+## The pattern across all eight
+
+Most of these were caught by the AI being watched, not by the AI being smarter: **deterministic guardrails around** the model (the real code is in [`examples/`](../examples/)). Two were caught by process rather than code, a review told to verify behavior instead of reading the diff, and a human reading a log the bot should have read. And two, the outage and the missed bill, were caught the expensive way, by their consequences, which is why each of them now has a guardrail that didn't exist before:
 
 - a linter that knows the real tools ([`skill_lint.py`](../examples/skill_lint.py)),
 - a quality counter, not just an uptime check ([`sitrep_readiness.py`](../examples/sitrep_readiness.py)),
 - a status ledger plus a plain-language reporter ([`fleet_health.py`](../examples/fleet_health.py)),
 - a watchdog with a short whitelist of safe repairs ([`self_heal_watchdog.py`](../examples/self_heal_watchdog.py)),
-- and, for #5, a standing rule with no code file at all: when a fix routes data through a new layer, grep for the **call**, not the import, and rerun the real pipeline before believing the diff.
+- for #5, a standing rule with no code file at all: when a fix routes data through a new layer, grep for the **call**, not the import, and rerun the real pipeline before believing the diff,
+- for #6, a patch step that reverts what it touched on failure, and an alert that dedups and leads with whether the lane is up,
+- for #7, an error classifier next to the expiry check, and a staleness tripwire on the fallback tier's own log,
+- and for #8, a category exemption in the nudge budget (money never goes quiet) and the habit of reading the bot's logs before its explanation.
 
 That's the whole philosophy: treat the AI as a **capable but fallible junior**, and spend your engineering effort on the rails that catch it. ([Design principles](05-design-principles.md).)
 

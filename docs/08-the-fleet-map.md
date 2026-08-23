@@ -1,6 +1,6 @@
 # 8 · The fleet map: everything, on one page
 
-This is the **whole system in one picture**: every scheduled job across the fleet's four lanes, what each one does, how they connect, and exactly which ones reach my phone over Telegram.
+This is the **whole system in one picture**: every scheduled job across the fleet's five lanes, what each one does, how they connect, and exactly which ones reach my phone over Telegram.
 
 If you only look at one diagram in this repo, make it this one. (The [schedule](06-the-schedule.md) has the same jobs as tables with times; this is the *visual* of how they wire together.)
 
@@ -9,7 +9,7 @@ If you only look at one diagram in this repo, make it this one. (The [schedule](
 | Symbol | Meaning |
 |--------|---------|
 | 🧠 | **Agent job**: calls the AI to read, judge, and write. Costs a little money. |
-| ⚙️ | **No-agent job**: a script (deterministic, or one cheap model call). Most jobs are these. |
+| ⚙️ | **No-agent job**: a script, deterministic or making its own direct model calls. Most jobs are these. |
 | 📱 | **Pings my phone**: surfaces to that lane's Telegram bot. |
 | 🗃️ → memory | Writes data other jobs read later. I'm *not* pinged. |
 | dashed arrow | "Tomorrow reads yesterday", a memory loop across days. |
@@ -20,51 +20,55 @@ If you only look at one diagram in this repo, make it this one. (The [schedule](
 
 ## The whole fleet, on one page
 
-The fleet is ~75 jobs, so one all-in-one graph renders too small to read on GitHub. So here it is in **two zooms**: first the *shape* of the whole thing, then **each content lane up close** with every job. Same colour key throughout, **green = pings my phone**, purple = AI/agent, grey = free plumbing, amber = shared memory, blue = Telegram bots.
+The fleet is ~80 jobs, so one all-in-one graph renders too small to read on GitHub. So here it is in **two zooms**: first the *shape* of the whole thing, then **each content lane up close** with every job. Same colour key throughout, **green = pings my phone**, purple = AI/agent, grey = free plumbing, amber = shared memory, blue = Telegram bots.
 
 ### Zoom 1, the shape of the whole fleet
 
 ```mermaid
 flowchart LR
     SRC["📡 SOURCES<br/>Gmail×3 · Calendar · Drive ·<br/>markets / IMF / ratings / press ·<br/>research · podcasts · Canvas"]:::src
-    WORK["💼 WORK · 23 jobs<br/>markets · credit · research"]:::work
-    MBA["🎓 MBA · 23 jobs<br/>coursework · deadlines · evals"]:::mba
-    FAM["👨‍👩‍👧 FAMILY · 11 jobs + school helpers<br/>school · settling in"]:::fam
-    OPS["🛟 OPS · 15 jobs<br/>watches the other three"]:::ping
+    WORK["💼 WORK · 27 jobs<br/>markets · credit · research"]:::work
+    MBA["🎓 MBA · 25 jobs<br/>coursework · deadlines · evals"]:::mba
+    FAM["👨‍👩‍👧 FAMILY · 14 jobs + school helpers<br/>school · bills · settling in"]:::fam
+    ADM["🧾 ADMIN · 1 job<br/>paperwork → Drive"]:::adm
+    OPS["🛟 OPS · 15 jobs<br/>watches work · MBA · family"]:::ping
     MEM[("🧠 SHARED MEMORY")]:::mem
     BW(["🤖 Work bot"]):::bot
     BM(["🤖 MBA bot"]):::bot
     BF(["🤖 Family bot"]):::bot
+    BA(["🤖 Admin bot"]):::bot
     BO(["🤖 Ops bot"]):::bot
-    ME(["👤 my phone<br/>4 threads"]):::me
+    ME(["👤 my phone<br/>5 threads"]):::me
 
-    SRC --> WORK & MBA & FAM
+    SRC --> WORK & MBA & FAM & ADM
     WORK & MBA & FAM --> MEM
     MEM -. "diffs · cross-lane links" .-> WORK & MBA
     WORK --> BW
     MBA --> BM
     FAM --> BF
+    ADM --> BA
     WORK & MBA & FAM -. "job status" .-> OPS
     OPS -. "safe auto-fix" .-> WORK
     OPS --> BO
-    BW & BM & BF & BO --> ME
+    BW & BM & BF & BA & BO --> ME
     ME -. "reply 'done: X'" .-> MEM
 
     classDef src fill:#eceff1,stroke:#607d8b,color:#263238;
     classDef work fill:#ede7f6,stroke:#5e35b1,color:#311b92,stroke-width:2px;
     classDef mba fill:#e8eaf6,stroke:#3949ab,color:#1a237e,stroke-width:2px;
     classDef fam fill:#fce4ec,stroke:#ad1457,color:#880e4f,stroke-width:2px;
+    classDef adm fill:#fbe9e7,stroke:#bf360c,color:#7f2a0a,stroke-width:2px;
     classDef ping fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px;
     classDef mem fill:#fff8e1,stroke:#f9a825,color:#5f4300,stroke-width:2px;
     classDef bot fill:#e3f2fd,stroke:#1565c0,color:#0d47a1;
     classDef me fill:#fff,stroke:#000,color:#000,stroke-width:2px;
 ```
 
-Four lanes write into one shared memory and speak through four separate bots; the ops lane sits above and watches the other three. Now the detail, one lane at a time.
+Three content lanes write into one shared memory, a fourth (admin) deliberately keeps to itself, and all four speak through separate bots; the ops lane sits above and watches the first three. Now the detail, one lane at a time.
 
-### Zoom 2a, 💼 WORK lane (23 jobs)
+### Zoom 2a, 💼 WORK lane (27 jobs)
 
-The pattern to notice: a stack of cheap **watchers** gather data first, then **one** AI brief reads all of it. Green nodes are the ones that surface to me.
+The pattern to notice: a stack of cheap **watchers** gather data first, then **one** AI brief reads all of it. The evening repeats the shape in miniature: three cheap scans, then one wrap. Green nodes are the ones that surface to me.
 
 ```mermaid
 flowchart TB
@@ -85,10 +89,17 @@ flowchart TB
     arch["⚙️ 21:30 · em_brief_archive<br/>save brief → memory"]:::plumb
     vault["⚙️ 21:45 · vault_daily_snapshot<br/>snapshot the data vault"]:::plumb
     ingest["⚙️ 21:50 · agentmemory_ingest<br/>ingest the day → memory"]:::plumb
-    prspm["⚙️ 10:10 · press_scan_pm<br/>evening financial press"]:::plumb
-    eod["🧠📱 10:45 · em_eod_nudge<br/>EOD wrap: what moved, what needs me"]:::ping
+    cov["⚙️ 21:40 · brief_coverage_check<br/>did the brief use every feed?"]:::plumb
+    subgraph ES["⚙️ evening scans, gather first"]
+        direction LR
+        xpm["08:00 · x_brief_pm<br/>X/Twitter, regional session"]:::plumb
+        rhs["🧠📱 01:10 / 08:10 · regional_headline_scan<br/>7-country CB / political sweep"]:::ping
+        prspm["08:20 · press_scan_pm<br/>evening financial press"]:::plumb
+    end
+    eod["🧠📱 09:00 · em_eod_nudge<br/>EOD wrap + regional curves block"]:::ping
     eoda["⚙️ 01:15 · em_eod_archive<br/>save EOD → memory"]:::plumb
-    pod["⚙️📱 Sun/Wed · podcast_weekly_synthesis<br/>cross-episode 2-min read"]:::ping
+    pod["⚙️📱 Sun/Wed/Fri · podcast_weekly_synthesis<br/>cross-episode 2-min read"]:::ping
+    etf["🧠📱 15th · etf_review_monthly<br/>a competitor's fund range, monthly"]:::ping
     pq["⚙️📱 08:00 · podcast_queue_sync<br/>listen-queue + ratings"]:::ping
     nwr["🧠📱 Sat · news_weekly_review<br/>the week's coverage"]:::ping
     dash["⚙️📱 Sun · dashboard_monitor<br/>is the dashboard up?"]:::ping
@@ -103,12 +114,15 @@ flowchart TB
     eml --> bot
     kan --> bot
     brief --> arch --> mem
+    brief -. "what did it use?" .-> cov
     vault --> mem
     ingest --> mem
-    prspm -. "context" .-> eod
+    ES --> eod
+    rhs --> bot
     eod --> bot
     eod --> eoda --> mem
     pod --> bot
+    etf --> bot
     pq --> bot
     nwr --> bot
     dash --> bot
@@ -122,7 +136,7 @@ flowchart TB
     classDef bot fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px;
 ```
 
-### Zoom 2b, 🎓 MBA lane (23 jobs)
+### Zoom 2b, 🎓 MBA lane (25 jobs)
 
 Two clusters: the **study help** (brief, chief-of-staff, pre-class packs, weekly notes) and the **guardrails** (evals, ledger invariants, Canvas reconciliation) that keep the coursework data honest. Its smartest weekly output is the cross-lane link between a podcast and a course.
 
@@ -135,18 +149,20 @@ flowchart TB
     chealth["⚙️📱 hourly · canvas_health<br/>is the Canvas pipeline itself ok?"]:::ping
     eclose["⚙️📱 every 3h · email_close<br/>close items email proves done"]:::ping
     commit["⚙️ 20:30 · commitments<br/>mine sent mail for promises made"]:::plumb
-    brief["🧠📱 20:30 · daily_wemba_brief<br/>study brief: deadlines, materials, email"]:::ping
-    cos["🧠 21:00 · chief_of_staff<br/>deadlines + follow-through"]:::agent
-    coseod["🧠 09:00 · chief_of_staff_eod<br/>evening pass"]:::agent
+    brief["🧠 20:30 · daily_wemba_brief<br/>study brief: deadlines, materials, email"]:::ping
+    cos["⚙️ 21:00 · chief_of_staff<br/>deadlines + follow-through"]:::plumb
+    coseod["⚙️ 09:00 · chief_of_staff_eod<br/>evening pass"]:::plumb
     radar["🧠 21:15 · prof_email_radar<br/>what in course email needs action"]:::agent
+    sg["🧠 Wed 06:00 · study_group_sync<br/>one course's study-group thread"]:::agent
     cal["⚙️ 21:00 · calendar_sync<br/>keep the class calendar true"]:::plumb
-    recon["⚙️📱 21:00 · assignment_reconcile<br/>assignments vs evidence they're done"]:::ping
+    recon["⚙️📱 20:00 · assignment_reconcile<br/>assignments vs evidence they're done"]:::ping
     ctruth["⚙️📱 every 3h · canvas_truth<br/>reconcile vs Canvas (source of truth)"]:::ping
     pack["🧠📱 Mon/Thu · preclass_pack<br/>deeper prep before class days"]:::ping
-    eod["🧠 01:00 · wemba_eod_nudge<br/>tomorrow's prep"]:::agent
+    eod["🧠 11:00 · wemba_eod_nudge<br/>tomorrow's prep"]:::agent
     meval["⚙️📱 Sun · matcher_eval<br/>labeled matching regression suite"]:::ping
     inv["⚙️📱 Sun · ledger_invariants<br/>completion-ledger invariants hold?"]:::ping
-    synth["🧠 Sun 22:00 · weekly_synthesis<br/>model panel writes course notes"]:::agent
+    synth["⚙️ Sun 22:00 · weekly_synthesis<br/>model panel + chair write course notes"]:::agent
+    dst["⚙️📱 yearly · dst_cron_sweep<br/>which jobs shift for daylight-saving"]:::ping
     load["🧠 Sun 22:00 · load_forecast<br/>next week's coursework load"]:::agent
     cad["⚙️📱 Sun · canvas_cadence_report<br/>weekly coverage report"]:::ping
     bridge["⚙️📱 Sun 23:30 · podcast_course_bridge<br/>links coursework ↔ podcast themes"]:::ping
@@ -168,6 +184,8 @@ flowchart TB
     recon --> bot
     ctruth --> bot
     radar -. "actions" .-> mem
+    sg -. "who owes what" .-> mem
+    dst --> bot
     pack --> bot
     meval --> bot
     inv --> bot
@@ -185,9 +203,9 @@ flowchart TB
     classDef bot fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px;
 ```
 
-### Zoom 2c, 👨‍👩‍👧 FAMILY lane (11 jobs + school helpers)
+### Zoom 2c, 👨‍👩‍👧 FAMILY lane (14 jobs + school helpers)
 
-The most time-sensitive lane. The move has happened, so the centre of gravity is now school life and settling in; it still polls often during waking hours, and a cluster of **school helpers** (system timers rather than lane cron jobs) feeds it.
+The most time-sensitive lane. The move has happened, so the centre of gravity is now school life, bills and settling in; it still polls often during waking hours, and a cluster of **school helpers** (system timers rather than lane cron jobs) feeds it.
 
 ```mermaid
 flowchart TB
@@ -195,6 +213,7 @@ flowchart TB
         direction LR
         imm["family_imminent · :00/:30<br/>imminent calendar events"]:::ping
         reloc["relocation_emails · :15<br/>move / settling-in email"]:::ping
+        sweep4["🧠 inbox_sweep · 08/11/14/17<br/>bills + notices; money never stale"]:::ping
     end
     subgraph SCHOOL["🏫 school helpers (system timers)"]
         direction LR
@@ -204,15 +223,18 @@ flowchart TB
         snews["newsletter_engine · daily<br/>newsletters → tasks + archive"]:::plumb
         sweekly["week_ahead · Sun<br/>unified family week-ahead"]:::ping
         sevents["local_events · Thu<br/>community events, kid-filtered"]:::ping
+        wall["wall_calendar_sync · daily<br/>kitchen wall display"]:::plumb
     end
-    cos["🧠 20:00 · chief_of_staff<br/>pull tasks + check follow-through"]:::agent
-    brief["🧠📱 20:30 · daily_family_brief<br/>morning brief: today's events + actions"]:::ping
+    cos["⚙️ 20:00 · chief_of_staff<br/>pull tasks + check follow-through"]:::plumb
+    commute["🧠 19:30 Mon-Fri · commute_check<br/>school-run route disruptions"]:::agent
+    brief["⚙️ 20:30 · daily_family_brief<br/>morning brief, then a critic re-reads it"]:::ping
     arch["⚙️ 20:45 · family_brief_archive<br/>save brief → memory"]:::plumb
-    adv["🧠📱 21:00 · family_advisor<br/>proactive guidance + flags"]:::ping
+    adv["⚙️📱 21:00 · family_advisor<br/>proactive guidance + flags"]:::ping
     notion["⚙️ 21:00 · notion_sync<br/>mirror the settling-in board"]:::plumb
     urgent["⚙️📱 02:00/08:00 · cos_urgent<br/>only if something is about to fall due"]:::ping
     ins["⚙️📱 Sun · family_insights_digest<br/>weekly, what the lane learned"]:::ping
     sweep["⚙️📱 Sun · relocation_sweep<br/>weekly settling-in checklist"]:::ping
+    bills["⚙️📱 1st · bill_reconciliation<br/>every known bill vs proof of payment"]:::ping
     aud["⚙️ 03:55 · family_lane_audit<br/>self-check"]:::plumb
     mem[("🧠 memory")]:::mem
     bot(["🤖 Family bot"]):::bot
@@ -232,6 +254,9 @@ flowchart TB
     sevents --> bot
     ins --> bot
     sweep --> bot
+    bills --> bot
+    commute -. "route" .-> brief
+    wall -. "draws" .-> mem
     aud -. "self-check" .-> mem
 
     classDef agent fill:#ede7f6,stroke:#5e35b1,color:#311b92;
@@ -241,9 +266,23 @@ flowchart TB
     classDef bot fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px;
 ```
 
-> The **ops lane** (the 4th, supervisory one, 15 jobs) has its own close-up in [09 · The ops lane](09-the-ops-lane.md).
+### Zoom 2d, 🧾 ADMIN lane (1 job)
 
-**Green nodes ping my phone.** Purple nodes think (AI). Grey nodes are free plumbing into the amber memory store. That's the whole fleet: ~75 jobs, and only the briefs, digests and alerts ever interrupt me, the watchers stay silent.
+The newest lane is deliberately an island: one mailbox in, one Drive folder and one ledger out, nothing shared. It has its own chapter, [26 · The filing clerk](26-the-filing-clerk.md).
+
+```mermaid
+flowchart LR
+    mail["📨 personal inbox<br/>(attachments only)"] --> sweep["⚙️📱 20:20 · tax_daily_sweep<br/>extract → redact → classify → file"]:::ping
+    sweep --> drive[("📁 Drive folder<br/>by entity / year")]
+    sweep --> ledger[("🗃️ ledger<br/>+ review queue")]
+    sweep --> bot(["🤖 Admin bot<br/>'filed 3, 1 to review'"]):::bot
+    classDef ping fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20,stroke-width:2px;
+    classDef bot fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px;
+```
+
+> The **ops lane** (the supervisory one, 15 jobs) has its own close-up in [09 · The ops lane](09-the-ops-lane.md). It watches the work, MBA and family lanes; the admin lane is not yet on its list.
+
+**Green nodes ping my phone.** Purple nodes think (AI). Grey nodes are free plumbing into the amber memory store. That's the whole fleet: ~80 jobs, and only the briefs, digests and alerts ever interrupt me, the watchers stay silent.
 
 ---
 
@@ -257,7 +296,7 @@ flowchart LR
         direction TB
         a1["em_morning_brief · 21:15<br/>the daily market brief"]
         a2["em_email_digest · 20:45<br/>inbox triage"]
-        a3["em_eod_nudge · 10:45<br/>end-of-day wrap"]
+        a3["em_eod_nudge · 09:00<br/>end-of-day wrap"]
         a4["podcast synthesis / queue<br/>the 2-min read + listen-queue"]
         a5["news_weekly_review · Sat<br/>the week's coverage"]
         a6["skills_drift_audit · 04:30<br/>'a skill went stale'"]
@@ -274,6 +313,10 @@ flowchart LR
         c3["family_advisor · 21:00<br/>proactive guidance"]
         c4["cos_urgent · 02:00/08:00<br/>something is about to fall due"]
         c5["school helpers · daily<br/>notices, newsletters, week-ahead"]
+        c6["inbox_sweep · 4× daytime<br/>a bill landed, or is overdue"]
+    end
+    subgraph adm["🧾 ADMIN bot"]
+        e1["tax_daily_sweep · 20:20<br/>'filed N, M to review'"]
     end
     subgraph ops["🛟 OPS bot"]
         d1["self_heal_watchdog · hourly<br/>only if it escalated something"]
@@ -284,14 +327,15 @@ flowchart LR
     work --> phone(["📱 my phone"])
     mba --> phone
     fam --> phone
+    adm --> phone
     ops --> phone
     phone -. "I reply 'done: X', it sticks" .-> brain[("🧠 memory")]
 
     classDef g fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20;
-    class work,mba,fam,ops g;
+    class work,mba,fam,adm,ops g;
 ```
 
-Notice the asymmetry: the **family** bot is the chattiest (school life and settling into a new country are time-sensitive), the **work** bot fires on a predictable rhythm around the morning brief, the **MBA** bot surfaces a daily study brief plus its smartest weekly output (the cross-lane podcast↔course link), and the **ops** bot stays quiet unless the fleet itself needs help (or I ask it `/health`). Everything else those lanes do is quiet plumbing into memory. (The ops lane gets its own chapter: [09 · The ops lane →](09-the-ops-lane.md).)
+Notice the asymmetry: the **family** bot is the chattiest (school life, bills and settling into a new country are time-sensitive), the **work** bot fires on a predictable rhythm around the morning brief and the evening wrap, the **MBA** bot surfaces a daily study brief plus its smartest weekly output (the cross-lane podcast↔course link), the **admin** bot says one line a day, and the **ops** bot stays quiet unless the fleet itself needs help (or I ask it `/health`). Everything else those lanes do is quiet plumbing into memory. (The ops lane gets its own chapter: [09 · The ops lane →](09-the-ops-lane.md).)
 
 And it's **two-way**: every bot is a conversation, not a broadcast. I reply `done: <thing>` and the agent marks it complete in memory; I can ask a corpus query and it searches on demand. (More in [memory](04-memory.md).)
 
@@ -299,7 +343,7 @@ And it's **two-way**: every bot is a conversation, not a broadcast. I reply `don
 
 ## The three connection patterns worth noticing
 
-Strip away the seventy boxes and there are really only **three wiring tricks** doing the work:
+Strip away the eighty boxes and there are really only **three wiring tricks** doing the work:
 
 ```mermaid
 flowchart LR

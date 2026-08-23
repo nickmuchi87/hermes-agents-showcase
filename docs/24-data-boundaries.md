@@ -11,6 +11,7 @@ Each lane has its **own accounts, own credentials, own scopes**. No lane can rea
 | 💼 Work | Public market/policy feeds (financial press, IMF, rating agencies, research preprints, podcasts) plus a **personal** email account that receives market newsletters and alerts | Any employer system, inbox, or document store |
 | 🎓 MBA | My university email, the course Drive folders, the class calendar, and the university's learning platform | Anything outside the coursework accounts |
 | 👨‍👩‍👧 Family | School and household email, the family calendar, rental-listing alerts for the move | Work or school content of any kind |
+| 🧾 Admin | A personal email account, for tax-relevant **attachments** only (invoices, statements, payslips, official notices); it writes copies into a personal Drive folder | Employer systems; the body of any email that carries no document; anything outside the document itself |
 | 🛟 Ops | The other lanes' **job ledgers**: run status, errors, feed ages, service health | The other lanes' *content*: it can see that the brief ran, never what the brief said |
 
 ## What never enters the system, by design
@@ -52,8 +53,8 @@ Everything public here went through the same scrub: real hosts, IPs, tokens, cha
 | Can the work agent see employer data? | No, none is connected |
 | Can lanes read each other's sources? | No, separate accounts and scopes |
 | Can ops read my content? | No, ledgers only |
-| Does raw data leave the server? | Only the excerpts being judged, to model APIs, under their policies |
-| Can any agent act on the world? | Message me, write its own files, and sync a calendar; everything else is propose-and-wait |
+| Does raw data leave the server? | Only the excerpts being judged, to model APIs, under their policies. The admin lane redacts card and account numbers from a document's text *before* the model sees it |
+| Can any agent act on the world? | Message me, write its own files, sync a calendar, and (admin lane) file a copy of a document into my own Drive; everything else is propose-and-wait |
 | Can the AI PM trade? | Paper only, structurally |
 
 ---

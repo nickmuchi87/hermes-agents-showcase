@@ -5,7 +5,7 @@ Plain-English definitions for the terms used across this repo. No prior knowledg
 | Term | What it means here |
 |------|--------------------|
 | **Agent** | A long-running program that wakes on a schedule, gathers information, runs it through an AI with a specific job and memory, and messages me only when something matters. Not a chatbot you open; it comes to you. ([more](01-what-is-an-agent.md)) |
-| **Lane** | One agent dedicated to one part of my life (work, MBA, family) plus a supervisory **ops** lane. Same machinery, different job description, memory, and data sources. ([more](02-architecture.md)) |
+| **Lane** | One agent dedicated to one part of my life (work, MBA, family, household admin) plus a supervisory **ops** lane. Same machinery, different job description, memory, and data sources. ([more](02-architecture.md)) |
 | **LLM** (large language model) | The kind of AI behind ChatGPT / Claude: it reads messy text and produces useful text. It does the *judging*; everything around it is plumbing. |
 | **Model** | A specific AI you can call (e.g. Claude, DeepSeek, Gemini, Kimi). Different models trade off cost, speed, and quality, so different jobs use different ones. |
 | **Scheduled job / cron** | A task set to run at a fixed time ("every day at 21:15", "every 30 minutes"). "Cron" is the decades-old unix name for a scheduler. The fleet runs ~75 of these a day. ([the schedule](06-the-schedule.md)) |
@@ -21,7 +21,7 @@ Plain-English definitions for the terms used across this repo. No prior knowledg
 | **Memory** | A small service the agents read and write so they remember things across days. It's how today's brief can open with "here's what changed since yesterday" and how two lanes collaborate. ([more](04-memory.md)) |
 | **Watchdog / self-heal** | A job that runs hourly, spots failed jobs, and fixes a short whitelist of safe, reversible breakages on its own; everything else it escalates to me. ([ops lane](09-the-ops-lane.md)) |
 | **Drift** | When an agent creates a skill at runtime that bypasses curation. A nightly audit flags it so good ones get promoted and junk gets removed. ([ops lane](09-the-ops-lane.md)) |
-| **Telegram** | The messaging app the bots reach me through, one bot per lane, so work / school / family / ops stay separate threads on my phone. |
+| **Telegram** | The messaging app the bots reach me through, one bot per lane, so work / school / family / admin / ops stay separate threads on my phone. |
 
 ---
 **Back to:** [README](../README.md) · [What is an agent](01-what-is-an-agent.md) · [Architecture](02-architecture.md)

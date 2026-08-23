@@ -2,7 +2,7 @@
 
 Every claim in this repo ("mostly silent", "tens of dollars") is easy to write and hard to trust. So this page is the fleet's own ledgers, read out loud: a **date-stamped snapshot** of the 30 days ending **2026-07-12**, computed from the scheduler's job files, the ops lane's cost tracker, and its escalation log.
 
-> **Note (July 2026):** the fleet has since grown from the 62 jobs counted below to ~72 (plus a handful of school helpers on system timers); the [schedule](06-the-schedule.md) is the live picture. The numbers on this page are left as they were measured, that's the point of a date-stamped snapshot.
+> **Note (updated August 2026):** the fleet has since grown from the 62 jobs counted below to 82 across five lanes (plus a handful of school and household helpers on system timers); the [schedule](06-the-schedule.md) is the live picture, and the model swap that cut the API bill by two-thirds is in [10 · What it costs](10-what-it-costs.md). The numbers on this page are left as they were measured, that's the point of a date-stamped snapshot.
 
 Two honesty rules up front:
 

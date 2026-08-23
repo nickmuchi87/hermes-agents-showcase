@@ -1,6 +1,6 @@
 # 2 · The architecture
 
-Everything runs on **one small cloud server** (a $5/month VPS). On it live three independent agent "lanes," a shared memory service, and a scheduler. Each lane talks to me through its own Telegram bot.
+Everything runs on **one small cloud server** (a $5/month VPS). On it live four independent content agent "lanes," a supervisory ops lane, a shared memory service, and a scheduler. Each lane talks to me through its own Telegram bot.
 
 ## The big picture
 
@@ -17,12 +17,13 @@ flowchart TB
 
     subgraph server["🖥️ ONE SMALL CLOUD SERVER"]
         direction TB
-        sched[⏰ Scheduler<br/>~75 jobs/day]
+        sched[⏰ Scheduler<br/>~80 jobs/day]
 
-        subgraph lanes["THREE CONTENT LANES (+ ops)"]
-            em[💼 WORK lane<br/>23 scheduled jobs]
-            wemba[🎓 MBA lane<br/>23 scheduled jobs]
-            fam[👨‍👩‍👧 FAMILY lane<br/>11 scheduled jobs]
+        subgraph lanes["FOUR CONTENT LANES (+ ops)"]
+            em[💼 WORK lane<br/>27 scheduled jobs]
+            wemba[🎓 MBA lane<br/>25 scheduled jobs]
+            fam[👨‍👩‍👧 FAMILY lane<br/>14 scheduled jobs]
+            tax[🧾 ADMIN lane<br/>1 scheduled job]
         end
 
         mem[(🧠 Shared memory<br/>service)]
@@ -35,7 +36,7 @@ flowchart TB
         gemini[Gemini]
     end
 
-    tg[📱 Telegram<br/>3 separate bots]
+    tg[📱 Telegram<br/>5 separate bots]
 
     sources --> lanes
     sched --> lanes
@@ -46,7 +47,7 @@ flowchart TB
     tg --> me([👤 Me])
 ```
 
-> **A quiet fourth lane.** Above these three content lanes sits a supervisory **ops lane**: it produces no work of its own; it watches the other three, auto-fixes safe failures, and pings a separate ops bot when it needs me. It's covered in its own chapter: [09 · The ops lane](09-the-ops-lane.md).
+> **A quiet fifth lane.** Above these content lanes sits a supervisory **ops lane**: it produces no work of its own; it watches the work, MBA and family lanes, auto-fixes safe failures, and pings a separate ops bot when it needs me. (The newest lane, admin, is not yet under its watch; see [26 · The filing clerk](26-the-filing-clerk.md).) It's covered in its own chapter: [09 · The ops lane](09-the-ops-lane.md).
 
 ## What each lane is made of
 
@@ -66,7 +67,7 @@ flowchart LR
     botcfg --> out
 ```
 
-- **SOUL.md**: a plain-text "constitution" telling the AI who it is and how to behave (tone, hard rules, what never to do). This is where the three lanes diverge most.
+- **SOUL.md**: a plain-text "constitution" telling the AI who it is and how to behave (tone, hard rules, what never to do). This is where the lanes diverge most.
 - **jobs.json**: the cron schedule: which task fires when.
 - **helper scripts**: small deterministic programs (no AI) that gather or post data, so the AI only does the *judgment*, not the plumbing.
 - **bot + model config**: which Telegram bot it speaks through, and which AI models it's allowed to use.
@@ -141,7 +142,7 @@ Two things this unlocks:
 
 ### Why a different model for X/Twitter
 
-The work lane's morning brief leads with **what credible people are saying on X right now**: central-bank surprises, rating actions, analyst takes on specific markets. No general model can do that: it needs *live* access to X.
+The work lane's morning brief leads with **what credible people are saying on X right now**: central-bank surprises, rating actions, analyst takes on specific markets. No general model can do that: it needs *live* access to X. (Since August 2026 an evening twin of the same scan feeds the end-of-day wrap, one hour before it fires.)
 
 The answer is **Grok** (xAI's model), which has a native `x_search` tool: it can actually query X and read recent posts. So this one job routes to Grok instead of the usual models. Two design touches make it useful rather than noisy:
 
@@ -156,7 +157,7 @@ flowchart LR
 ```
 
 1. **Two searches, merged.** One sweep for major political/market *events* (which often break on non-finance accounts first) and one for specialist *markets* chatter, so a big story is never missed just because only retail accounts carried it.
-2. **Tiered surfacing, not filtering.** Posts from institutional or named-firm sources lead; anonymous hot-takes are tagged `[unverified]` and demoted, never silently dropped.
+2. **Tiered surfacing, not filtering.** Posts from institutional or named-firm sources lead; anonymous hot-takes are tagged `[unverified]` and demoted, never silently dropped. The curated list of accounts the model is told to weight is itself tiered: a short priority tier (the dozen-or-so voices and central banks most relevant to the book, weighted first) sits above the wider list. Presence on a list is not the same as being heard; a name diluted one-in-a-hundred among a list built for an old job is effectively absent, which is how the list drifted for weeks before anyone noticed.
 
 And one hard-won guardrail: the prompt ends with *"if NOTHING qualifies, output exactly NO_MATERIAL, no prose."* Without a forced sentinel like that, a model on a quiet day will invent filler rather than admit there's nothing to say (a failure mode that shows up in the [failure gallery](11-when-it-goes-wrong.md)).
 

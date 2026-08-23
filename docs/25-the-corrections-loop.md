@@ -89,6 +89,6 @@ The lesson generalizes: **after a migration, comments describe where the code ca
 
 ---
 
-**Next:** [01 · What is an agent?](01-what-is-an-agent.md) (back to the start)
+**Next:** [26 · The filing clerk →](26-the-filing-clerk.md)
 
 **Back to:** [README](../README.md) · **Related:** [04 Memory](04-memory.md) · [11 When it goes wrong](11-when-it-goes-wrong.md) · [19 The family lane learns to see](19-the-family-lane-learns-to-see.md) · [21 Evals as tripwires](21-evals-as-tripwires.md)

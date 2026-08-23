@@ -1,12 +1,12 @@
-# Three AI Agents That Run My Life, and One That Keeps Them Alive
+# Four AI Agents That Run My Life, and One That Keeps Them Alive
 
-![Three AI agents: Work, MBA, Family](images/hero.png)
+![The fleet's three original agents: Work, MBA, Family. A fourth, household-admin agent joined in August 2026](images/hero.png)
 
-> How one person uses a small fleet of always-on AI agents to handle **work**, an **MBA**, and **family logistics**: explained for people who have never touched an "agent" before.
+> How one person uses a small fleet of always-on AI agents to handle **work**, an **MBA**, **family logistics**, and the **household paperwork**: explained for people who have never touched an "agent" before.
 
-I'm a fixed-income portfolio manager, a part-time Wharton EMBA student, and a dad who just relocated a family across the world. Three different lives, three different streams of email/calendars/documents/news, and not enough hours.
+I'm a fixed-income portfolio manager, a part-time Wharton EMBA student, and a dad who just relocated a family across the world. Three different lives, three different streams of email/calendars/documents/news, a growing pile of household paperwork, and not enough hours.
 
-So I built the fleet: **three user-facing agents run my work, school, and family workflows. A fourth, supervisory agent watches the fleet itself**, fixing the safe stuff on its own and asking me about the rest. Together they run about 75 scheduled jobs a day, but stay silent unless something actually needs me.
+So I built the fleet: **four user-facing agents run my work, school, family, and household-admin workflows. A fifth, supervisory agent watches the fleet itself**, fixing the safe stuff on its own and asking me about the rest. Together they run about 80 scheduled jobs a day, but stay silent unless something actually needs me.
 
 This is not a product or a clone-and-run template. It is a **field guide** to what worked, what failed, what it costs, and the guardrails that make always-on agents tolerable in real life. It is deliberately written for a **non-technical reader**. If you've heard "AI agents" and thought *"...okay but what does that actually mean in practice?"*, this is for you.
 
@@ -14,25 +14,25 @@ This is not a product or a clone-and-run template. It is a **field guide** to wh
 
 ## The one-paragraph version
 
-Each agent ("lane") is a long-running program that wakes up on a schedule, gathers information from my email/calendar/documents/news feeds, runs it through a large language model (the same kind of AI behind ChatGPT/Claude) with a **specific job description and memory**, and then sends me a short, human Telegram message, only when something's worth my attention. The fleet does this on its own, ~75 scheduled jobs a day, across three separate content "lanes" so my work brain, school brain, and family brain never bleed into each other, while the fourth lane watches the other three.
+Each agent ("lane") is a long-running program that wakes up on a schedule, gathers information from my email/calendar/documents/news feeds, runs it through a large language model (the same kind of AI behind ChatGPT/Claude) with a **specific job description and memory**, and then sends me a short, human Telegram message, only when something's worth my attention. The fleet does this on its own, ~80 scheduled jobs a day, across four separate content "lanes" so my work brain, school brain, family brain, and paperwork never bleed into each other, while the fifth lane watches over the fleet.
 
 ```
    📨 emails        📅 calendars       📰 news/RSS        📑 documents
         \                |                  |                /
          \               |                  |               /
           ▼              ▼                  ▼              ▼
-   ┌─────────────────────────────────────────────────────────────┐
-   │                  THREE AI AGENT "LANES"                       │
-   │                                                               │
-   │   💼 WORK (em)        🎓 MBA (wemba)        👨‍👩‍👧 FAMILY        │
-   │   markets, credit,    course prep,          school, settling in│
-   │   IMF, ratings        deliverables          calendar           │
-   └─────────────────────────────────────────────────────────────┘
+   ┌──────────────────────────────────────────────────────────────────────┐
+   │                     FOUR AI AGENT "LANES"                              │
+   │                                                                        │
+   │  💼 WORK (em)      🎓 MBA (wemba)     👨‍👩‍👧 FAMILY       🧾 ADMIN (tax)    │
+   │  rates, credit,    course prep,       school,          tax documents,  │
+   │  ratings, press    deliverables       settling in      filed to Drive  │
+   └──────────────────────────────────────────────────────────────────────┘
               ▲                   │
               │ safe auto-fixes   ▼
    ┌──────────┴──────────┐   📱 short Telegram messages,
    │ 🛟 OPS lane watches  │      only when it matters
-   │ the other three     │
+   │ the fleet           │
    └─────────────────────┘
 ```
 
@@ -40,21 +40,23 @@ Each agent ("lane") is a long-running program that wakes up on a schedule, gathe
 
 ## Why separate agents instead of one?
 
-Because **context is everything**, and mixing it makes the AI worse at all three jobs.
+Because **context is everything**, and mixing it makes the AI worse at every one of the jobs.
 
-- My **work** agent knows it's a sovereign-credit PM. It cares about Egypt's IMF program and Brazilian rates. It should *never* surface my daughter's school newsletter.
+- My **work** agent knows it's a fixed-income portfolio manager running index funds. It cares about the benchmark curve, central-bank decisions, rating actions, and new issues. It should *never* surface my daughter's school newsletter.
 - My **MBA** agent knows my Wharton courses and deliverables. It links a podcast on startup unit-economics to my entrepreneurship class.
 - My **family** agent knows we just moved countries, knows the kids' schools, and tracks the settling-in list. It should never page me about bond spreads.
+- My **admin** agent knows what a tax-relevant document looks like, whose return it belongs to, and where it gets filed. It never editorialises; it files.
 - And the **ops** agent knows nothing about any of that: its whole world is "did every job run, is every feed fresh, what needs fixing."
 
-Same underlying AI, four different **"job descriptions" + memories + data sources**. That separation is the whole trick.
+Same underlying AI, five different **"job descriptions" + memories + data sources**. That separation is the whole trick.
 
 | Lane | Role | Watches | Example output |
 |------|------|---------|----------------|
-| 💼 **Work** (`em`) | EM sovereign-credit chief-of-staff | Financial press, IMF, rating agencies, EM podcasts, research | "Morning brief: Nigeria OW under pressure, Brent <$90; S&P upgraded SA outlook." |
+| 💼 **Work** (`em`) | Fixed-income index-PM chief-of-staff | Financial press, central banks, rating agencies, bond-market feeds, research, podcasts | "Morning brief: 10y +6bp overnight; one rating action crosses an index boundary; a large new issue prices today." |
 | 🎓 **MBA** (`wemba`) | EMBA study partner | Google Drive coursework, Wharton email, class calendar, Canvas | "Pre-class brief: OIDD 6360 case due Thu; a podcast this week maps to your scaling-ops paper." |
 | 👨‍👩‍👧 **Family** (`family`) | Household logistics assistant | School emails + newsletters, settling-in tasks, family calendar | "School newsletter: school sports day Friday, permission slip due Wednesday. Added to your list." |
-| 🛟 **Ops** (`ops`) | On-call SRE for the fleet | The other three lanes' jobs, feeds, and services | "Repaired a torn login token at 22:00; everything else green." |
+| 🧾 **Admin** (`tax`) | Household paperwork clerk | My personal inbox, for tax-relevant attachments; a Drive folder it files into | "Filed 3 documents (2 rental, 1 banking). 1 sent to review: couldn't tell whose return it belongs to." |
+| 🛟 **Ops** (`ops`) | On-call SRE for the fleet | The content lanes' jobs, feeds, and services | "Repaired a torn login token at 22:00; everything else green." |
 
 Everything reaches me the same way: **separate Telegram bots**, one per lane, and only when something's worth my attention.
 
@@ -79,7 +81,7 @@ Everything reaches me the same way: **separate Telegram bots**, one per lane, an
 
 ## Where to start
 
-The full field guide is **25 chapters**: the [complete index is in `docs/`](docs/README.md). The highlights:
+The full field guide is **26 chapters**: the [complete index is in `docs/`](docs/README.md). The highlights:
 
 | Featured chapter | Why read it |
 |------------------|-------------|
@@ -93,6 +95,7 @@ The full field guide is **25 chapters**: the [complete index is in `docs/`](docs
 | [23 · The fleet by the numbers](docs/23-the-fleet-by-the-numbers.md) | A 30-day operating snapshot from the fleet's own ledgers: runs, health, incidents, cost |
 | [24 · What the agents can and cannot see](docs/24-data-boundaries.md) | The data boundaries: what enters each lane, what never enters, and what leaves the server |
 | [25 · The corrections loop](docs/25-the-corrections-loop.md) | Teaching the fleet to take a correction: a ledger the model can't write to, proof it obeys, and the dry run that saved the rent |
+| [26 · The filing clerk](docs/26-the-filing-clerk.md) | The newest lane: a document-capture agent for household paperwork, and the nine green tests that could never fail |
 
 ### A reading path, by who you are
 
@@ -121,7 +124,7 @@ Built on [Hermes Agent](https://hermes-agent.nousresearch.com) (an open agent ru
 
 ## Where to go next
 
-- 📖 **Read the field guide:** the [full 25-chapter index](docs/README.md).
+- 📖 **Read the field guide:** the [full 26-chapter index](docs/README.md).
 - 🧪 **Run the examples:** several of the sanitized scripts in [`examples/`](examples/) run as-is, no keys or setup needed; see the [examples README](examples/README.md).
 - 🛠️ **Build your own:** start with [07 · How I built this](docs/07-how-i-built-this.md).
 
