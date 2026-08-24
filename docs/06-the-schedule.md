@@ -168,7 +168,7 @@ The newest and smallest lane (August 2026): a filing clerk for household paperwo
 
 ## 🛟 OPS lane (`ops`), 15 jobs
 
-The supervisory lane. It produces no "content"; it watches the work, MBA and family lanes and keeps the fleet honest (the admin lane is not yet under its watch, see [09](09-the-ops-lane.md)). It gets its own chapter, [09 · The ops lane](09-the-ops-lane.md), but here it is on the same clock:
+The supervisory lane. It produces no "content"; it watches all four content lanes and keeps the fleet honest. It gets its own chapter, [09 · The ops lane](09-the-ops-lane.md), but here it is on the same clock:
 
 | Time (UTC) | Job | Type | Delivers | What it does |
 |-----------|-----|------|----------|--------------|

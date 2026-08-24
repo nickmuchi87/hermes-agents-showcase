@@ -147,21 +147,20 @@ flowchart TB
         em["💼 Work"]
         wemba["🎓 MBA"]
         fam["👨‍👩‍👧 Family"]
+        tax["🧾 Admin<br/>(added August)"]
     end
-    tax["🧾 Admin<br/>(newest, not yet watched)"]:::dim
     content -->|"job ledgers:<br/>last status / error / run-time"| ops["🛟 OPS lane<br/>watchdog (hourly) + ops bot (/health)"]
     ops -->|"safe auto-fix:<br/>repair token · retry job"| content
     ops -->|"can't fix safely →"| phone["📱 ops bot pings me<br/>'needs you: …'"]
     phone -->|"'yes, restart it'"| ops
 
     classDef o fill:#e8f5e9,stroke:#2e7d32,stroke-width:2px;
-    classDef dim fill:#fafafa,stroke:#bdbdbd,color:#757575,stroke-dasharray: 4 3;
     class ops o;
 ```
 
 The content lanes look after my work, school, family, and paperwork. The ops lane looks after **them**: quietly fixing what it safely can, and tapping me on the shoulder, in plain language, for the rest.
 
-> **One honest gap (August 2026).** The watchdog, the readiness board, and the cron-failure sweep each carry a hardcoded list of the lanes they watch, and that list is still the original four. The admin lane went live in August and is not on it yet, so a silent failure there would be caught by nothing but me noticing. It's a one-line fix in three files and it's on the list; it's here because "the ops lane watches everything" would be a nicer sentence than the true one.
+> **A gap, found and closed (August 2026).** When the admin lane went live, none of the ops jobs watched it: the watchdog, the readiness board and the cron-failure sweep each carry a hardcoded list of lanes, and the list was still the original four. Documenting that honestly here is what got it fixed, and the fix was bigger than expected: the "three files" turned out to be a roster copy-pasted into ten places across nine scripts, because nothing had ever forced them to share one list. All ten now include the new lane, verified live. The residual lesson stands: every hardcoded roster in a monitoring stack is a place where a new thing can be born invisible.
 
 ## See the real code
 

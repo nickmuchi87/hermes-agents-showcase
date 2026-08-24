@@ -47,7 +47,7 @@ flowchart TB
     tg --> me([👤 Me])
 ```
 
-> **A quiet fifth lane.** Above these content lanes sits a supervisory **ops lane**: it produces no work of its own; it watches the work, MBA and family lanes, auto-fixes safe failures, and pings a separate ops bot when it needs me. (The newest lane, admin, is not yet under its watch; see [26 · The filing clerk](26-the-filing-clerk.md).) It's covered in its own chapter: [09 · The ops lane](09-the-ops-lane.md).
+> **A quiet fifth lane.** Above these content lanes sits a supervisory **ops lane**: it produces no work of its own; it watches the other four, auto-fixes safe failures, and pings a separate ops bot when it needs me. It's covered in its own chapter: [09 · The ops lane](09-the-ops-lane.md).
 
 ## What each lane is made of
 

@@ -31,7 +31,7 @@ flowchart LR
     MBA["🎓 MBA · 25 jobs<br/>coursework · deadlines · evals"]:::mba
     FAM["👨‍👩‍👧 FAMILY · 14 jobs + school helpers<br/>school · bills · settling in"]:::fam
     ADM["🧾 ADMIN · 1 job<br/>paperwork → Drive"]:::adm
-    OPS["🛟 OPS · 15 jobs<br/>watches work · MBA · family"]:::ping
+    OPS["🛟 OPS · 15 jobs<br/>watches the content lanes"]:::ping
     MEM[("🧠 SHARED MEMORY")]:::mem
     BW(["🤖 Work bot"]):::bot
     BM(["🤖 MBA bot"]):::bot
@@ -280,7 +280,7 @@ flowchart LR
     classDef bot fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px;
 ```
 
-> The **ops lane** (the supervisory one, 15 jobs) has its own close-up in [09 · The ops lane](09-the-ops-lane.md). It watches the work, MBA and family lanes; the admin lane is not yet on its list.
+> The **ops lane** (the supervisory one, 15 jobs) has its own close-up in [09 · The ops lane](09-the-ops-lane.md). It watches all four content lanes.
 
 **Green nodes ping my phone.** Purple nodes think (AI). Grey nodes are free plumbing into the amber memory store. That's the whole fleet: ~80 jobs, and only the briefs, digests and alerts ever interrupt me, the watchers stay silent.
 
