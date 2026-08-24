@@ -64,7 +64,7 @@ flowchart LR
     classDef me fill:#fff,stroke:#000,color:#000,stroke-width:2px;
 ```
 
-Three content lanes write into one shared memory, a fourth (admin) deliberately keeps to itself, and all four speak through separate bots; the ops lane sits above and watches the first three. Now the detail, one lane at a time.
+Three content lanes write into one shared memory, a fourth (admin) deliberately keeps to itself, and all four speak through separate bots; the ops lane sits above and watches all four. Now the detail, one lane at a time.
 
 ### Zoom 2a, 💼 WORK lane (27 jobs)
 
