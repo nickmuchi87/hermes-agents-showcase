@@ -14,9 +14,9 @@ Instead of building one giant assistant, I built a small fleet of **specialised 
 - 🧾 **Admin** — captures, classifies and files household paperwork
 - 🛟 **Ops** — watches the other lanes, checks freshness and failures, auto-fixes safe mechanical problems and escalates the rest
 
-Today the system contains **80+ scheduled workflows across five lanes**. Most are deliberately boring scripts rather than AI calls. The goal is not maximum autonomy; it is **reliable, low-noise assistance with clear boundaries**.
+Today the system contains **about 135 scheduled workflows across five lanes**. Most are deliberately boring scripts rather than AI calls: 17 of them run an agent loop. The goal is not maximum autonomy; it is **reliable, low-noise assistance with clear boundaries**.
 
-This repository is not a product or a clone-and-run template. It is a **26-chapter field guide** to the architecture, costs, failures, evals, privacy boundaries, examples and operating lessons from using the system in daily life.
+This repository is not a product or a clone-and-run template. It is a **30-chapter field guide** to the architecture, costs, failures, evals, privacy boundaries, examples and operating lessons from using the system in daily life.
 
 > **Professional-data boundary:** the work lane is a personal research system using public or personally subscribed information. It is not connected to employer inboxes, internal research, portfolio positions, client information, non-public information, order-management systems or trading systems. See [24 · What the agents can and cannot see](docs/24-data-boundaries.md).
 
@@ -77,12 +77,16 @@ Real screenshots live in [`images/screenshots/`](images/screenshots/).
 
 The most useful numbers are not vanity metrics, so I keep **current scale** separate from the **date-stamped operating snapshot**.
 
-### Current scale — August 2026
+### Current scale — December 2026
 
-- **80+ scheduled workflows** across five lanes, plus a handful of plain system-timer helpers
+- **134 scheduled workflows** across five lanes (work 47, MBA 33, family 20, admin 4, ops 30), plus about 35 plain system-timer helpers
+- **17 of the 134 run an agent loop**; the other 117 are scripts
 - Four content lanes + one supervisory ops lane
-- A 26-chapter public field guide
-- Regression tests, corrections ledgers, freshness checks and lane audits around the model calls
+- A 30-chapter public field guide
+- Regression tests, property tests, corrections ledgers, freshness checks and lane audits around the model calls
+- About 800 commits to the fleet's own repository since late August, a little over 300 of them deliberate deploys
+
+In August this list said 80+ workflows. The growth since is mostly not AI; [30 · Boring on purpose](docs/30-boring-on-purpose.md) is the account of it.
 
 ### Measured 30-day snapshot — ending 12 July 2026
 
@@ -160,7 +164,7 @@ The most valuable agent is often the boring one watching the clever ones.
 
 ## Where to start
 
-The full guide is **26 chapters**. The [complete index is in `docs/`](docs/README.md).
+The full guide is **30 chapters**. The [complete index is in `docs/`](docs/README.md).
 
 | Featured chapter | Why read it |
 |---|---|
@@ -175,7 +179,11 @@ The full guide is **26 chapters**. The [complete index is in `docs/`](docs/READM
 | [23 · The fleet by the numbers](docs/23-the-fleet-by-the-numbers.md) | Date-stamped operating metrics |
 | [24 · What the agents can and cannot see](docs/24-data-boundaries.md) | Data and professional boundaries |
 | [25 · The corrections loop](docs/25-the-corrections-loop.md) | Corrections the model cannot silently rewrite |
-| [26 · The filing clerk](docs/26-the-filing-clerk.md) | The newest lane and its testing lessons |
+| [26 · The filing clerk](docs/26-the-filing-clerk.md) | The admin lane and its testing lessons |
+| [27 · Proof, not promises](docs/27-proof-not-promises.md) | Tasks that close themselves on real evidence, and the false close that taught the fleet what evidence is |
+| [28 · The door](docs/28-the-door.md) | A task has to earn its place on the list |
+| [29 · From nudging to doing](docs/29-from-nudging-to-doing.md) | The first time the fleet acts for me: one approved reply or calendar entry at a time |
+| [30 · Boring on purpose](docs/30-boring-on-purpose.md) | How the fleet doubled in size and got quieter |
 
 ### Suggested reading paths
 
@@ -189,7 +197,7 @@ The full guide is **26 chapters**. The [complete index is in `docs/`](docs/READM
 
 - **This is a personal setup, not a product.** It is shared to explain a way of working, not as something to clone and trust blindly. Secrets, tokens and personal data have been removed.
 - **It costs real money.** The agents call commercial AI APIs. Cost is controlled by keeping most plumbing deterministic and routing models deliberately; see [10 · What it costs](docs/10-what-it-costs.md).
-- **The AI is not an oracle.** Every design choice assumes it will occasionally be wrong.
+- **The AI is not an oracle.** Every design choice assumes it will occasionally be wrong. Since December 2026 the family lane can send a reply or add a calendar entry, but only the exact one a person has read and approved; see [29 · From nudging to doing](docs/29-from-nudging-to-doing.md).
 - **Context stays put.** Lanes do not casually share personas, credentials or raw data. Cross-lane sharing is deliberate and limited; see [04 · Memory](docs/04-memory.md) and [24 · Data boundaries](docs/24-data-boundaries.md).
 - **The measurements are intentionally imperfect.** Where the fleet does not track something, the docs say so instead of manufacturing a number.
 
@@ -205,7 +213,7 @@ Several sanitised excerpts of the real implementation are in [`examples/`](examp
 
 ## Where to go next
 
-- 📖 [Read the full 26-chapter field guide](docs/README.md)
+- 📖 [Read the full 30-chapter field guide](docs/README.md)
 - 🧪 [Explore the sanitised examples](examples/README.md)
 - 🛠️ [Read how I built it](docs/07-how-i-built-this.md)
 - 🔒 [Review the data boundaries](docs/24-data-boundaries.md)

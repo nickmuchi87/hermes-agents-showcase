@@ -78,6 +78,19 @@ A filing clerk doesn't sound like an AI project, and mostly it isn't one: the mo
 
 ---
 
-**Next:** [01 · What is an agent?](01-what-is-an-agent.md) (back to the start)
+## Four months on (December 2026)
+
+The lane is still an island and still boring, but it is no longer one job.
+
+- **The guard that a rule could not be.** In October the admin bot, trying to be helpful, wrote straight into its own ledger with hand-made database commands and skipped a year of loan statements as "not ours". It had gone by the mailing address on the statements, which was an old address. Its instructions already said not to do this. So the rule moved out of the instructions and into a hook: the bot's tools now physically cannot write to the ledger or move files in the Drive folder except through the one audited command, and that command refuses to skip a document that carries a registered account number unless I say so. **A rule in a prompt is a request. A hook is a rule.**
+- **It works its own review queue.** The first version sent everything it could not place to me. Now a second step opens each queued document and decides what it can *prove*: it may file one only if the text contains the category words, an entity the registry recognises, and a written date; it may call something a duplicate only if both documents share a reference number. The model is never allowed to decide whose return a document belongs to. Anything short of that becomes one plain question to me.
+- **It can look at pictures, a little.** Marketing banners attached to emails used to become "please send a legible copy" questions. A vision model now looks at image attachments that have almost no text; a picture is skipped, anything with real writing on it is transcribed, redacted and sent down the normal path.
+- **A nightly reconcile** compares the ledger with the folders and is silent when they agree, a monthly job prints a rental check only when one is due, and once a year the lane assembles the pack for the accountant.
+
+The count the bot reports is now computed by a command, not by the model. Twice it had told me "nothing in review" while a document sat in the review folder. Counting is not a job for a language model.
+
+---
+
+**Next:** [27 · Proof, not promises →](27-proof-not-promises.md)
 
 **Back to:** [README](../README.md) · **Related:** [06 The schedule](06-the-schedule.md) · [09 The ops lane](09-the-ops-lane.md) · [11 When it goes wrong](11-when-it-goes-wrong.md) · [21 Evals as tripwires](21-evals-as-tripwires.md) · [24 What the agents can and cannot see](24-data-boundaries.md)

@@ -88,7 +88,33 @@ The real causes were two, and neither was the watch list. In code, the nudge log
 
 ---
 
-## The pattern across all eight
+## 9. Two accounts, one reminder
+
+**What happened.** We changed electricity plan, which the supplier handled by closing one account and opening another. The family lane tracked "the electricity bill" as one standing obligation. Paying the old account's final bill told the lane the obligation was met and rolled the next reminder three months out. The new account, which bills monthly, sent its first bill five days later. The inbox sweep read that email, said nothing about it, and added it to its own list of things already reported, so every later sweep skipped it.
+
+**How it was caught.** By me, reading the bill.
+
+**The lesson.** Two. **An obligation is an account, not a category**: the list of who we pay now carries the account number, and a weekly check compares it with what the mail shows. And **a model's memory of what it has already told me cannot be something the model writes**: that list was maintained by the prompt, so a single wrong entry made the miss permanent. Behind the sweep there is now a model-free guard that lists bill-type emails by subject and asks three plain questions: paid, tracked, mentioned? It was itself broken by a reviewer before it ever ran: its first version read "has not been paid" as a payment.
+
+## 10. The question that filled the disk
+
+**What happened.** During a routine check I ran a history search inside a very large code repository on the server, as a side question. My connection timed out and I moved on. The command did not. It ran for over half an hour, used a third of the memory and held about 23 GB of disk in temporary files that the usual disk tools could not see. The disk reached 100%. Five timers failed and four small state files were cut to zero length.
+
+**How it was caught.** By the hosting provider's automated email, and then by me. The fleet's own disk alarm fired at the same moment and could say only "full", not why.
+
+**The lesson.** **A command that times out on your side keeps running on theirs.** Every open-ended remote command now gets a time limit on the server, and after any timeout the first step is to look for what was left behind. The state files survived because each one's loader treats an empty file as "start fresh" instead of crashing, which was luck I have since made deliberate. And a rule for reading the symptom: *disk suddenly full, but the folders do not add up to it* means a process is holding hidden space, so look at long-running processes before deleting anything.
+
+## 11. "Graded" is not "submitted"
+
+**What happened.** The MBA lane closed an assignment I had not handed in. A professor's comment on the missing work arrived as a "grade changes and new comments" notification, and both the mail sweep and the course-platform reconcile read "graded" as done.
+
+**How it was caught.** I looked at the platform that afternoon and submitted on time. Nothing in the fleet would have caught it.
+
+**The lesson.** Two independent checks are not independent if they trust the same word. Only a submission timestamp closes course work now, and an unattended job cannot mark it done without one. The whole story, and what it led to, is [27 · Proof, not promises](27-proof-not-promises.md).
+
+---
+
+## The pattern across all eleven
 
 Most of these were caught by the AI being watched, not by the AI being smarter: **deterministic guardrails around** the model (the real code is in [`examples/`](../examples/)). Two were caught by process rather than code, a review told to verify behavior instead of reading the diff, and a human reading a log the bot should have read. And two, the outage and the missed bill, were caught the expensive way, by their consequences, which is why each of them now has a guardrail that didn't exist before:
 
@@ -97,6 +123,7 @@ Most of these were caught by the AI being watched, not by the AI being smarter: 
 - a status ledger plus a plain-language reporter ([`fleet_health.py`](../examples/fleet_health.py)),
 - a watchdog with a short whitelist of safe repairs ([`self_heal_watchdog.py`](../examples/self_heal_watchdog.py)),
 - for #5, a standing rule with no code file at all: when a fix routes data through a new layer, grep for the **call**, not the import, and rerun the real pipeline before believing the diff,
+- for #9 to #11, the shape described in [27](27-proof-not-promises.md), [28](28-the-door.md) and [30](30-boring-on-purpose.md): a plain rule behind every model verdict, a time limit on everything, and a second reader before it ships,
 - for #6, a patch step that reverts what it touched on failure, and an alert that dedups and leads with whether the lane is up,
 - for #7, an error classifier next to the expiry check, and a staleness tripwire on the fallback tier's own log,
 - and for #8, a category exemption in the nudge budget (money never goes quiet) and the habit of reading the bot's logs before its explanation.

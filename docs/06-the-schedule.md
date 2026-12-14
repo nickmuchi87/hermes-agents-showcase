@@ -1,194 +1,246 @@
 # 6 · The schedule: every job, and how they connect
 
-This is the part people find most surprising: there's no "AI deciding what to do next." The fleet runs on a **boring, deterministic schedule**: about **80 jobs a day** across five lanes (four content lanes, plus an ops lane that watches the fleet). Each job has a fixed time, a fixed task, and a fixed delivery target. The intelligence is *inside* each job; the orchestration is just a clock.
+This is the part people find most surprising: there's no "AI deciding what to do next." The fleet runs on a **boring, deterministic schedule**: about **135 scheduled jobs** across five lanes (four content lanes, plus an ops lane that watches the fleet), and about 35 plain system timers beside them. Each job has a fixed time, a fixed task, and a fixed delivery target. The intelligence is *inside* each job; the orchestration is just a clock.
+
+> **Updated December 2026.** In August this page listed 82 jobs. Most of the growth since is not new AI: it is small scripts that check, close, gate and reconcile. Of the 134 jobs below, **17 run an agent loop**; the other 117 are scripts.
 
 Two kinds of job (recap from [architecture](02-architecture.md)):
 - 🧠 **agent** job, invokes the AI to read + judge + write.
-- ⚙️ **no-agent** job, a script: deterministic plumbing, or a script that makes its own direct model calls without an agent loop (a few of these run a whole panel of models; they are still "scripts" in the scheduler's eyes). Most jobs are these.
+- ⚙️ **no-agent** job, a script: deterministic plumbing, or a script that makes its own direct model calls without an agent loop (a few of these run a whole panel of models; they are still "scripts" in the scheduler's eyes). Almost every job is one of these, and since the autumn that includes the morning briefs themselves.
 
 And three **delivery targets**:
 - 📱 `telegram`, sends me a message on that lane's bot.
-- 🔄 `origin`, delivers to that lane's own channel *when the job has something to say* (so the daily briefs surface, but a watcher that found nothing stays quiet).
+- 🔄 `origin`, delivers to that lane's own channel *when the job has something to say* (so a watcher that found nothing stays quiet).
 - 🗃️ `local`, writes data/files other jobs consume; I'm never pinged.
 
-> All times below are **UTC**. My local morning is ~20:30 UTC, so the morning cluster of jobs fires ~20:20-21:50 UTC and the evening/EOD wraps land around 09:00-11:00 UTC.
+> All times below are **my local time**. Earlier versions of this page were in UTC, because the scheduler was. It now runs on my own clock, which removed a twice-yearly chore: shifting every clock-sensitive job by hand when daylight saving changed. (The job that used to list them, `dst_cron_sweep`, is retired.)
 
 ---
 
-## 💼 WORK lane (`em`), 27 jobs
+## 💼 WORK lane (`em`), 47 jobs
 
-The busiest lane. Notice the **pattern**: cheap no-agent "watcher" scripts run *first* and write data locally; then the AI morning brief runs and reads everything they gathered. Since August 2026 the evening has the same shape in miniature: three cheap scans land in the hour before the end-of-day wrap, so the wrap reads the regional session that just closed rather than guessing at it.
+The busiest lane. Notice the **pattern**: cheap no-agent "watcher" scripts run *first* and write data locally; then the morning brief runs and reads everything they gathered. The evening has the same shape in miniature. What is new since August is a third layer: **datasets**. Fund flows, debt-office tenders, a repo benchmark and tagged news are collected every day into small files, and weekly and monthly jobs read those files instead of the open web.
 
-| Time (UTC) | Job | Type | Delivers | What it does |
-|-----------|-----|------|----------|--------------|
-| 20:25 | `competitor_watch` | ⚙️ | local | What peer fund managers published overnight → file |
-| 20:28 | `index_event_monitor` | ⚙️ | local | News on a major bond-index inclusion event (timeline, constituents, flows) → file |
-| 20:30 | `policy_commentary` | ⚙️ | local | Think-tank / policy RSS → file |
-| 20:30 | `arxiv_research` | ⚙️ | local | Scans new research papers (arXiv/OpenAlex) → file |
-| 20:40 | `press_scan_am` | ⚙️ | local | Morning financial-press scan → file |
-| 20:45 | `em_email_digest` | 🧠 | 📱 | Triages the work inbox → digest |
-| 20:50 | `rating_watcher` | ⚙️ | local | Rating-agency actions → file |
-| 20:55 | `x_brief_am` | ⚙️ | local | Regional market scan of X/Twitter via a search-capable model → file |
-| 20:55 | `em_digest_publish` | ⚙️ | local | Assembles the day's digest → feed |
-| 21:00 | `kanban_digest` | ⚙️ | 📱 | Digest of my task-board state |
-| **21:15** | **`em_morning_brief`** | 🧠 | 📱 | **Reads ALL the watchers + memory, writes the brief** |
-| 21:30 | `em_brief_archive` | ⚙️ | local | Saves the brief to memory (for tomorrow's diff) |
-| 21:40 | `brief_coverage_check` | ⚙️ | local | Did the brief actually use every feed it was handed? Logs the gaps |
-| 21:45 | `vault_daily_snapshot` | ⚙️ | local | Snapshots the day's data vault |
-| 21:50 | `agentmemory_ingest` | ⚙️ | local | Ingests the day's outputs into the memory service |
-| 01:10, 08:10 | `regional_headline_scan` | 🧠 | 📱 | Seven-country sweep of central-bank, political and sovereign headlines in the region; silent unless something is new |
-| 08:00 | `x_brief_pm` | ⚙️ | local | The evening twin of `x_brief_am`: what credible accounts said during the regional session → file |
-| 08:00 | `podcast_queue_sync` | ⚙️ | 📱 | Syncs the shared podcast listen-queue + my ratings |
-| 08:20 | `press_scan_pm` | ⚙️ | local | Evening financial-press scan → file |
-| **09:00** | **`em_eod_nudge`** | 🧠 | 📱 | **End-of-day wrap: what moved (home market and region), what needs me tomorrow** |
-| 01:15 | `em_eod_archive` | ⚙️ | local | Saves the EOD wrap to memory |
-| 12:00 (Sun/Wed/Fri) | `podcast_weekly_synthesis` | ⚙️ | 📱 | Cross-episode podcast synthesis → a 2-min read |
-| 12:00 (15th) | `etf_review_monthly` | 🧠 | 📱 | Monthly read of a competitor's fund range: launches, fee changes, flows |
-| 22:00 (Sat) | `news_weekly_review` | 🧠 | 📱 | Weekly review of the week's market/news coverage |
-| 22:00 (Sun) | `dashboard_monitor` | ⚙️ | 📱 | Checks a personal dashboard is up and healthy |
-| 03:55 | `em_lane_audit` | ⚙️ | local | Self-check: did everything run? |
-| 04:30 | `skills_drift_audit` | ⚙️ | 📱 | Flags if any agent skill has gone stale |
+| Time | Job | Type | Delivers | What it does |
+|------|-----|------|----------|--------------|
+| 04:20 | `insights_tagger` ×2 | ⚙️ | local | Tag yesterday's AI-news items and home-market items into two typed datasets |
+| 05:30 | `podcast_term_context` | ⚙️ | local | Refreshes the current course context the podcast picker scores against |
+| 06:05 | `debt_office_pull` | ⚙️ | local | Forthcoming government bond tenders → file |
+| 06:12 | `competitor_watch` | ⚙️ | local | What peer fund managers published or launched overnight → file |
+| 06:15 | `ai_newsletter_radar` | ⚙️ | local | Scans AI newsletters for items worth the brief → file |
+| 06:22, 14:22 | `etf_daily_flows` | ⚙️ | local | Daily fund flows from published holdings; the afternoon run picks up issuers that publish late |
+| 06:28 | `index_event_monitor` | ⚙️ | local | News on a major bond-index inclusion event → file |
+| 06:30 | `policy_commentary` | ⚙️ | local | Think-tank / policy RSS → file |
+| 06:30 | `arxiv_research` | ⚙️ | local | Scans new research papers → file |
+| 06:30 (Tue/Fri) | `ai_learning_digest` | ⚙️ | 📱 | Twice-weekly digest of AI material worth learning from |
+| 06:40 | `press_scan_am` | ⚙️ | local | Morning financial-press scan → file |
+| 06:45 | `em_email_digest` | 🧠 | local | Triages the work inbox → digest for the brief |
+| 06:45 | `etf_flows_monthly` | 🧠 | origin | Month-end fund-flow figures, on the day they are published; silent otherwise |
+| 06:50 | `rating_watcher` | ⚙️ | local | Rating-agency actions → file |
+| 06:55 | `x_brief_am` | ⚙️ | local | Regional market scan of X/Twitter via a search-capable model → file |
+| 06:55 | `em_digest_publish` | ⚙️ | local | Assembles the day's digest → feed |
+| 07:05 | `flow_patterns_watch` | ⚙️ | 📱 | Speaks only when the flow dataset shows an unusual pattern |
+| **07:15 (Mon-Fri)** | **`em_morning_brief`** | ⚙️ | 📱 | **Reads ALL the watchers + memory, writes the brief** (now a script with one model call, not an agent loop) |
+| 07:30 | `em_brief_archive` | ⚙️ | local | Saves the brief to memory (for tomorrow's diff) |
+| 07:30 (Mon) | `etf_weekly_rotation` | ⚙️ | 📱 | Weekly read of where fund money rotated: cash, floating, fixed |
+| 07:30 (Fri) | `ai_investing_weekly` | ⚙️ | 📱 | Drafts a weekly AI-in-investing reading note for me to edit |
+| 07:40 | `brief_coverage_check` | ⚙️ | local | Did the brief actually use every feed it was handed? Logs the gaps |
+| 07:40, 12:40, 17:40 (Mon-Fri) | `lookahead` | ⚙️ | 📱 | Three-day heads-up: events and releases coming that need preparation |
+| 07:45 | `vault_daily_snapshot` | ⚙️ | local | Snapshots the day's data vault |
+| 07:50 | `agentmemory_ingest` | ⚙️ | local | Ingests the day's outputs into the memory service |
+| 08:30, 18:30 | `quant_newsletter` | ⚙️ | 📱 | Picks from a set of quant newsletters |
+| 09:30 (Tue-Sat) | `repo_benchmark_watch` | ⚙️ | 📱 | A new overnight repo benchmark against the cash rate and bank bills, one line a day |
+| 11:10, 18:10 | `regional_headline_scan` | 🧠 | local | Sweep of central-bank, political and sovereign headlines in the region |
+| 13:55 | `em_lane_audit` | ⚙️ | local | Self-check: did everything run? |
+| 14:30 | `skills_drift_audit` | ⚙️ | local | Flags if any agent skill has gone stale |
+| 18:00 | `x_brief_pm` | ⚙️ | local | The evening twin of `x_brief_am` → file |
+| 18:00 | `podcast_queue_sync` | ⚙️ | 📱 | Syncs the shared podcast listen-queue + my ratings |
+| 18:20 | `press_scan_pm` | ⚙️ | local | Evening financial-press scan → file |
+| **19:00 (Mon-Fri)** | **`em_eod_nudge`** | 🧠 | 📱 | **End-of-day wrap: what moved, what needs me tomorrow** |
+| 19:10 (Mon-Fri) | `eod_listening` | ⚙️ | local | Tonight's listening picks, sent as their own message so the wrap cannot reword them |
+| 19:25 (Mon-Fri) | `em_eod_critic` | ⚙️ | local | A second model re-reads the wrap against its sources; speaks only on a finding |
+| 19:40 (Mon-Fri) | `em_eod_archive` | ⚙️ | local | Saves the EOD wrap to memory |
+| 22:00 (Sun/Wed/Fri) | `podcast_weekly_synthesis` | ⚙️ | 📱 | Cross-episode podcast synthesis → a 2-min read |
+| 08:00 (Sun) | `news_weekly_review` | 🧠 | 📱 | Weekly review of the week's market/news coverage |
+| 17:30 (Sun) | `em_week_synth` | ⚙️ | 📱 | Weekly synthesis over the week's briefs, research and tenders |
+| 18:00 (Sun) | `kb_insights_weekly` | ⚙️ | 📱 | Weekly insights from the lane's knowledge base |
+| 08:00 (Mon) | `dashboard_monitor` | ⚙️ | 📱 | Checks a personal dashboard is up and healthy |
+| 08:00 (2nd) | `insights_report` ×2 | ⚙️ | 📱 | Monthly report from each tagged dataset |
+| 08:00 and 22:00 (18th) | `fund_range_review` ×2 | 🧠 | 📱 | Monthly read of two competitors' fund ranges: launches, fee changes, flows |
 
-**Also on the clock, outside the main scheduler:** a few work helpers run from the plain system crontab, because they need no agent and no lane state:
+**Also on the clock, outside the main scheduler:** work helpers that need no agent and no lane state run as system timers:
 
-| When (UTC) | Helper | What it does |
-|-----------|--------|--------------|
-| daily 20:00 | `coupon_prealert` | Looks a few business days ahead for bond coupon payments in the funds' universe and quotes them per 100 face; a Sunday refresh (19:25) rebuilds its reference data |
-| daily 20:35 | `results_credit_watch` | During reporting season: company results → one-line credit read-throughs for the brief |
-| daily 21:00 | `brief_prefetch` | Fetches the market snapshot, yield curves and calendar into one file ten minutes before the brief, so the brief's one AI call never waits on a slow feed |
+| When | Helper | What it does |
+|------|--------|--------------|
+| daily, before the brief | `brief_prefetch` | Fetches the market snapshot, yield curves and calendar into one file, so the brief's one model call never waits on a slow feed |
+| daily | `coupon_prealert` | Looks a few business days ahead for bond coupon payments in the funds' universe |
+| daily | `results_credit_watch` | During reporting season: company results → one-line credit read-throughs for the brief |
+| daily | `exchange_announcements_watch` | Exchange notices about competing funds |
+| after each speech | `central_bank_speech_followup` | Follows up scheduled central-bank speeches once the text is out |
 
-**The connection:** a stack of cheap watchers (20:25→21:00) feed the **21:15 morning brief**, which is archived (21:30) so that *tomorrow's* brief can open with "here's what changed since yesterday." That archive is also what the diff logic and on-demand corpus queries read. One AI call a morning; everything around it is free plumbing. The evening mirrors it at smaller scale: `x_brief_pm` (08:00), `regional_headline_scan` (08:10) and `press_scan_pm` (08:20) land in the hour before the **09:00 EOD wrap**, which renders the region's closing yield curves as a mandatory block. (That block used to be optional, and for eight weeks the evening X scan behind it was switched off while the wrap silently skipped the section; the fix was to make the section mandatory *and* to make the wrap say out loud when a feed is missing. A skipped section hides an outage; a disclosed one reports it.)
+**The connection:** a stack of cheap watchers (06:05→07:05) feed the **07:15 morning brief**, which is archived (07:30) so that *tomorrow's* brief can open with "here's what changed since yesterday." The evening mirrors it: `x_brief_pm`, `regional_headline_scan` and `press_scan_pm` land in the hour before the **19:00 EOD wrap**, and a critic re-reads the wrap twenty-five minutes later.
 
 ```mermaid
 flowchart LR
-    w1[x_brief_am] & w2[rating_watcher] & w3[policy_commentary] & w4[press_scan_am] & w5[em_email_digest] & w6[arxiv_research] & w7[competitor_watch] & w8[index_event_monitor] --> brief[🧠 21:15 MORNING BRIEF]
+    w1[x_brief_am] & w2[rating_watcher] & w3[policy_commentary] & w4[press_scan_am] & w5[em_email_digest] & w6[datasets:<br/>flows, tenders, tagged news] --> brief[⚙️ 07:15 MORNING BRIEF]
     mem[(🧠 yesterday's<br/>brief in memory)] --> brief
     brief --> phone[📱 sent to me]
-    brief --> arch[21:30 archive → memory]
+    brief --> arch[07:30 archive → memory]
     arch -.tomorrow's diff.-> mem
-    e1[x_brief_pm 08:00] & e2[regional_headline_scan 08:10] & e3[press_scan_pm 08:20] --> eod[🧠 09:00 EOD WRAP<br/>+ regional curves block]
+    e1[x_brief_pm] & e2[regional_headline_scan] & e3[press_scan_pm] --> eod[🧠 19:00 EOD WRAP]
     eod --> phone
+    eod --> crit[19:25 critic re-reads it]
 ```
 
 ---
 
-## 🎓 MBA lane (`wemba`), 25 jobs
+## 🎓 MBA lane (`wemba`), 33 jobs
 
-Mostly quiet plumbing into memory, with a cluster of AI jobs that turn coursework into study help, plus a set of guardrail checks (evals, ledger invariants, Canvas reconciliation) that keep the data honest.
+Study help on top, and under it a thick layer of guardrails that keep the task list honest: Canvas is the source of truth for course work, and nothing else is allowed to contradict it. Two of those guardrails have their own chapters: [27 · Proof, not promises](27-proof-not-promises.md) and [28 · The door](28-the-door.md).
 
-| Time (UTC) | Job | Type | Delivers | What it does |
-|-----------|-----|------|----------|--------------|
+| Time | Job | Type | Delivers | What it does |
+|------|-----|------|----------|--------------|
+| every 5 min | `inbox_watch` | ⚙️ | 📱 | University mail that is actionable now (trusted sender, confirmed meeting time); silent otherwise |
 | every 15 min | `canvas_catchup` | ⚙️ | 📱 | Quick poll between full reconciles, so a fresh submission is ticked off in minutes |
+| every 15 min | `canvas_deadline_alert` | ⚙️ | local | One alert at 24 hours and one at 3 hours for an unsubmitted item; sends its own message with Done / Not yet buttons |
 | every 30 min | `drive_watch` | ⚙️ | origin | Watches Google Drive for new coursework |
 | every 30 min | `preclass_brief` | ⚙️ | origin | If a class is imminent, preps a brief |
+| :05, :35 | `pending_tasks` | ⚙️ | local | The entry gate's waiting room: asks me Track / Ignore about held items |
 | hourly | `canvas_health` | ⚙️ | 📱 | Watches the Canvas pipeline itself; alerts if polling breaks |
-| every 3h | `canvas_truth` | ⚙️ | 📱 | Reconciles course data against Canvas (the source of truth) |
-| every 3h | `email_close` | ⚙️ | 📱 | Closes ledger items when email shows they got done |
+| hourly, 07-22 | `reading_shelf` | ⚙️ | 📱 | Checks every reading for the coming classes is actually in my Drive folder; fetches what is missing |
+| every 3h | `canvas_truth` | ⚙️ | local | Reconciles course data against Canvas (the source of truth) |
+| every 3h | `email_close` | ⚙️ | local | Closes ledger items when email shows they got done |
 | every 6h | `canvas_heartbeat` | ⚙️ | local | Checks the Canvas session/data is still fresh |
-| 20:00 | `assignment_reconcile` | ⚙️ | 📱 | Reconciles assignments vs. evidence they got done |
-| 20:30 | `daily_wemba_brief` | 🧠 | origin | Daily study brief: deadlines, new materials, university email |
-| 20:30 | `commitments` | ⚙️ | local | Mines my sent mail for promises I made → the brief's "you owe" block |
-| 21:00 | `chief_of_staff` | ⚙️ | origin | Tracks deadlines *and* follow-through (morning pass) |
-| 21:00 | `calendar_sync` | ⚙️ | origin | Keeps the class calendar in sync |
-| 21:15 | `prof_email_radar` | 🧠 | origin | Scans course/professor email for what needs action |
-| 06:00 (Wed) | `study_group_sync` | 🧠 | origin | Mid-week pass over one course's study-group thread: who owes what, before the session |
-| 09:00 | `chief_of_staff_eod` | ⚙️ | origin | Chief-of-staff evening pass (catches the US day) |
-| 09:00 (Mon/Thu) | `preclass_pack` | 🧠 | 📱 | Deeper pre-class prep pack before class days |
-| 11:00 | `wemba_eod_nudge` | 🧠 | local | End-of-day: tomorrow's prep |
-| 10:00 (Sun) | `matcher_eval` | ⚙️ | 📱 | Runs the labeled matching-eval regression suite |
-| 10:30 (Sun) | `ledger_invariants` | ⚙️ | 📱 | Checks the completion-ledger invariants still hold |
-| **22:00 (Sun)** | **`weekly_synthesis`** | ⚙️ | origin | A model panel writes the week's citation-checked course notes; a stronger model chairs the panel against the sources |
-| 22:00 (Sun) | `load_forecast` | 🧠 | origin | Forecasts the coming week's coursework load |
-| 22:00 (Sun) | `canvas_cadence_report` | ⚙️ | 📱 | Weekly Canvas coverage/cadence report |
-| **23:30 (Sun)** | **`podcast_course_bridge`** | ⚙️ | 📱 | **Links the week's coursework to recent podcast themes** |
-| once a year (before the clocks change) | `dst_cron_sweep` | ⚙️ | 📱 | Lists every clock-sensitive job that must shift for daylight-saving, so the rebase is a checklist, not a memory test |
-| 03:55 | `wemba_lane_audit` | ⚙️ | local | Self-check |
+| 04:20 | `insights_tagger` | ⚙️ | local | Tags yesterday's course items into a typed dataset |
+| 06:00 | `assignment_reconcile` | ⚙️ | local | Reconciles assignments vs. evidence they got done |
+| 06:10 | `chief_of_staff` | ⚙️ | local | Tracks deadlines *and* follow-through (morning pass) |
+| 06:15 | `calendar_sync` | ⚙️ | local | Keeps the class calendar in sync |
+| 06:30 | `daily_wemba_brief` | 🧠 | local | Daily study brief: deadlines, new materials, university email |
+| 06:30 | `commitments` | ⚙️ | local | Mines my sent mail for promises I made → the brief's "you owe" block |
+| 06:55 | `brief_critic` | ⚙️ | local | A second model re-reads the brief against the task list and inbox; silent when clean |
+| 07:05, 12:05, 17:05 | `lookahead` | ⚙️ | 📱 | Three-day heads-up for the school week |
+| 07:15 | `prof_email_radar` | 🧠 | origin | Scans course/professor email for what needs action |
+| 08:00, 12:00, 16:00, 20:00 | `inbox_sweep` | 🧠 | 📱 | Four passes over university mail for anything with a date; it may add, never mark done |
+| 13:55 | `wemba_lane_audit` | ⚙️ | local | Self-check |
+| 19:00 | `chief_of_staff_eod` | ⚙️ | origin | Evening pass; open questions go out numbered, with Done / Tomorrow / Drop buttons |
+| 19:00 (Mon/Thu) | `preclass_pack` | 🧠 | 📱 | Deeper pre-class prep pack before class days |
+| 19:30 | `study_brief` | 🧠 | 📱 | A study partner's brief for the next class: the argument to walk in with, not the timetable |
+| 20:45 | `kb_drive_watch` | ⚙️ | 📱 | New course files → the course knowledge graph |
+| 21:00 | `wemba_eod_nudge` | 🧠 | local | End-of-day: tomorrow's prep |
+| 18:10 (Sun) | `kb_insights_weekly` | ⚙️ | 📱 | Weekly insights from the course knowledge graph |
+| 20:00 (Sun) | `matcher_eval` | ⚙️ | 📱 | Runs the labeled matching-eval regression suite |
+| **08:00 (Mon)** | **`weekly_synthesis`** | ⚙️ | origin | A model panel writes the week's citation-checked course notes; a stronger model chairs the panel against the sources |
+| 08:00 (Mon) | `load_forecast` | 🧠 | origin | Forecasts the coming week's coursework load |
+| 08:00 (Mon) | `canvas_cadence_report` | ⚙️ | 📱 | Weekly Canvas coverage/cadence report |
+| 08:00 (2nd) | `insights_report` | ⚙️ | 📱 | Monthly report from the tagged course dataset |
 
-**The completion loop got faster (July 2026):** Canvas used to be reconciled once a day, so an assignment submitted in the morning could sit "open" until the next day's poll and earn a needless nag. Now `canvas_truth` runs every 3 hours, `canvas_catchup` sweeps every 15 minutes for fresh submissions, `email_close` closes items the moment email shows they got done, and `canvas_health` watches the pipeline itself. Same ledger, four small guards, and the "did you finish X?" question is now asked only when the answer might genuinely be no.
+**The completion loop, tightened three times.** In July Canvas went from a daily reconcile to every three hours plus a 15-minute catch-up. In November a false close taught the lane that *"graded" is not "submitted"*: a professor's comment on a missing submission arrives as a grade notification, and the lane had ticked the task off. Now only a submission timestamp closes course work, an unattended job cannot mark course work done unless Canvas agrees, and my own "done" in chat is never second-guessed. In December the same idea reached email: a reply check runs every 30 minutes and closes a "reply to…" task once I have had the last word on the thread. The full story is [27 · Proof, not promises](27-proof-not-promises.md).
 
-**The cross-lane connection (the elegant bit):** the Sunday `weekly_synthesis` (22:00) writes the week's course themes to memory. Ninety minutes later, `podcast_course_bridge` (23:30) reads *both* those course themes **and** the work lane's podcast insights, finds overlaps (e.g. a startup podcast that maps to my entrepreneurship paper), and messages me. **Two lanes collaborating through shared memory**: see [memory](04-memory.md).
-
-```mermaid
-flowchart LR
-    work[💼 Work lane's podcast<br/>digest → memory<br/>tag: startup-ai] --> bridge
-    synth[🎓 22:00 Sun weekly_synthesis<br/>course themes → memory] --> bridge[🎓 23:30 Sun podcast_course_bridge]
-    bridge --> phone[📱 'This week's Costco episode<br/>maps to your moats paper']
-```
+**Also on the clock:** three system timers pull university mail, the university calendar and a Drive scan on their own short cycles, and feed the jobs above.
 
 ---
 
-## 👨‍👩‍👧 FAMILY lane (`family`), 14 jobs
+## 👨‍👩‍👧 FAMILY lane (`family`), 20 jobs
 
-The most time-sensitive lane. The international move has *happened* (we're settled in the new country), so the lane's centre of gravity has shifted from "find a house, book the flights" to school life, bills and settling in, and it still polls frequently during waking hours.
+The most time-sensitive lane. The centre of gravity is school life, bills and the household calendar. Since November almost everything the lane sends goes to a **family group chat** that my wife is in too, so a reminder reaches whoever can act on it; approvals that only I should give go to my own chat.
 
-| Time (UTC) | Job | Type | Delivers | What it does |
-|-----------|-----|------|----------|--------------|
-| :00,:30 (waking hrs) | `family_imminent` | ⚙️ | 📱 | Imminent family-calendar events → pings |
-| :15 (waking hrs) | `relocation_emails` | ⚙️ | 📱 | Move / settling-in email (lease, utilities, school admin) → pings |
-| 08:00, 11:00, 14:00, 17:00 | `inbox_sweep` | 🧠 | 📱 | Four daytime passes over household email for bills, notices and anything with a due date; money is never allowed to go stale |
-| 19:30 (Mon-Fri) | `commute_check` | 🧠 | origin | Before the school run: disruptions on the route |
-| 20:00 | `chief_of_staff` | ⚙️ | local | Pulls tasks + checks follow-through (before the brief) |
-| 20:30 | `daily_family_brief` | ⚙️ | origin | Morning family brief: today's events + actions; a second model re-reads it against its sources before it ships |
-| 20:45 | `family_brief_archive` | ⚙️ | local | Saves the brief to memory |
-| 21:00 | `family_advisor` | ⚙️ | 📱 | Proactive advisor pass: guidance + flags across the household |
-| 21:00 | `notion_sync` | ⚙️ | local | Mirrors the settling-in task board to a shared workspace page |
-| 02:00, 08:00 | `cos_urgent` | ⚙️ | 📱 | Midday + evening obligations check; pings only if something is about to fall due |
-| 20:30 (1st of month) | `bill_reconciliation` | ⚙️ | 📱 | Monthly: every bill the lane knows about vs. evidence it was paid |
-| 20:30 (Sun) | `family_insights_digest` | ⚙️ | 📱 | Weekly digest of what the lane has learned |
-| 21:30 (Sun) | `relocation_sweep` | ⚙️ | 📱 | Weekly settling-in checklist sweep |
-| 03:55 | `family_lane_audit` | ⚙️ | local | Self-check |
+| Time | Job | Type | Delivers | What it does |
+|------|-----|------|----------|--------------|
+| :00, :30 (07-22) | `family_imminent` | ⚙️ | 📱 | Imminent family-calendar events → pings |
+| :15 (07-22) | `relocation_emails` | ⚙️ | 📱 | Settling-in email (lease, utilities, school admin) → pings |
+| :05, :35 | `pending_tasks` | ⚙️ | local | The entry gate's waiting room; asks me Track / Ignore at 8am, 1pm and 6pm |
+| 05:30 (Mon-Fri) | `commute_check` | 🧠 | origin | Before the school run: disruptions on the route |
+| 06:00 | `chief_of_staff` | ⚙️ | local | Pulls tasks + checks follow-through (before the brief) |
+| 06:15 | `family_advisor` | ⚙️ | local | Proactive advisor pass: what to do, blind spots, connections across sources |
+| 06:30 | `daily_family_brief` | ⚙️ | 📱 | Morning family brief: today's events + actions |
+| 06:45 | `family_brief_archive` | ⚙️ | local | Saves the brief to memory |
+| 06:45, 12:45, 17:45 | `lookahead` | ⚙️ | 📱 | Three-day heads-up: what needs buying, booking or packing |
+| 07:00 | `notion_sync` | ⚙️ | local | Mirrors the task board to a shared workspace page |
+| 07:10, 12:10, 17:10 | `weather_watch` | ⚙️ | 📱 | Bad weather crossed with the calendar: speaks only when rain or heat hits something we planned |
+| 08:00, 13:00, 18:00 | `inbox_sweep` | 🧠 | 📱 | Three daytime passes over household email for bills, notices and anything with a due date |
+| 08:15 | `money_forecast` | ⚙️ | 📱 | What is due to leave the account over the coming weeks |
+| 08:20, 13:20, 18:20 | `bill_mail_guard` | ⚙️ | 📱 | Model-free check: a bill email that is not paid, not tracked and not yet mentioned gets a task and a line |
+| 12:00, 18:00 | `cos_urgent` | ⚙️ | 📱 | Pings only if something is about to fall due |
+| 13:55 | `family_lane_audit` | ⚙️ | local | Self-check |
+| 06:30 (Mon) | `family_insights_digest` | ⚙️ | 📱 | Weekly digest of what the lane has learned |
+| 07:30 (Mon) | `relocation_sweep` | ⚙️ | 📱 | Weekly settling-in checklist sweep |
+| 08:30 (Mon) | `billers_check` | ⚙️ | 📱 | Checks the list of who we pay, and on which account, against what the mail shows |
+| 06:30 (2nd) | `bill_reconciliation` | ⚙️ | 📱 | Monthly: every bill the lane knows about vs. evidence it was paid |
 
-**Also on the clock, outside the main scheduler:** a set of school helpers run as plain system timers rather than lane cron jobs, same fleet, different clock:
+**Also on the clock, outside the main scheduler:** the school and household helpers run as system timers:
 
-| When (UTC) | Helper | What it does |
-|-----------|--------|--------------|
-| daily 19:30 | `wall_calendar_sync` | Pushes the family calendar to a wall display in the kitchen (bins, school days, who's where); a nightly liveness check (22:30) confirms the display is still drawing it |
-| daily 21:00 | `school_calendar_watch` | Watches the school's public calendar; enriches vague entries from the newsletter archive |
-| daily 22:45 | `newsletter_engine` | Reads new school newsletters → tasks for the chief of staff + a searchable archive |
-| Sun 08:00 | `week_ahead` | One unified "family week ahead" digest, school + calendar + obligations |
-| Thu 07:00 | `local_events` | Community/council events digest, filtered to the kids' ages |
+| When | Helper | What it does |
+|------|--------|--------------|
+| every 30 min | `receipt_close` | Reads new confirmation emails and my own replies, and closes the task they prove done, with an Undo button ([chapter 27](27-proof-not-promises.md)) |
 | every 30 min | `school_email_alerter` | School email → the family chat, fast |
+| hourly, daytime | `newsletter_engine` | Reads new school newsletters → tasks, a searchable archive, and a push when one of our children is named |
+| daily | `school_calendar_watch` | Watches the school's public calendar; keeps only entries for our children's year levels |
+| daily | `wall_calendar_sync` | Pushes the family calendar to a wall display in the kitchen; a nightly check confirms the display is still drawing it |
+| Sun | `week_ahead` | One unified "family week ahead" digest |
+| Thu | `local_events` | Community/council events digest, filtered to the kids' ages |
+| every 5 min / every minute | `household_page_push`, `household_page_requests` | Feed a small private web page with the household list, and carry out a task from it once one of us approves ([chapter 29](29-from-nudging-to-doing.md)) |
+| daily | `practice_page_report`, `practice_page_alert` | A report from our son's practice page, and an alert when it has gone quiet |
 | each morning | `school_portal_check` | Runs on a home machine (the portal needs a real browser); posts the day's school notices |
 
-**The connection:** the daily brief (20:30) gives the calm overview, preceded by a chief-of-staff pass (20:00) that reconciles the task ledger first; the frequent pollers (`family_imminent`, `relocation_emails`, `school_email_alerter`) handle anything urgent *between* briefs; `family_advisor` adds a proactive nudge; `inbox_sweep` makes four daytime passes for bills and notices; and `cos_urgent` is the only other job allowed to interrupt mid-day, strictly for obligations about to fall due. (One rule was added in August after a bill slipped: the ask-budget that stops the lane nagging about ancient tasks does **not** apply to money. A bill keeps being asked about, every few days, until it is closed. The story is in [11 · When it goes wrong](11-when-it-goes-wrong.md).) The rental-hunt jobs that ran before the move are paused, not deleted: the house hunt succeeded, so that machinery earned its retirement.
+**The connection:** the brief (06:30) gives the calm overview, preceded by a chief-of-staff pass (06:00) that reconciles the task list first; the frequent pollers handle anything urgent *between* briefs; and three model-free guards stand behind the model for money (`bill_mail_guard`, `billers_check`, `bill_reconciliation`). That last layer exists because of a miss: we had two electricity accounts with one supplier, the lane tracked one bill, and paying the old account's final bill rolled the reminder forward three months while the new account's first bill sat unread. The rule the lane took from it: a model that reads the inbox may *mention* a bill, but a plain script decides whether a bill is tracked. (Failure 9 in [11 · When it goes wrong](11-when-it-goes-wrong.md).)
 
 ---
 
-## 🧾 ADMIN lane (`tax`), 1 job
+## 🧾 ADMIN lane (`tax`), 4 jobs
 
-The newest and smallest lane (August 2026): a filing clerk for household paperwork. One job, once a day, no agent loop; it gets its own chapter, [26 · The filing clerk](26-the-filing-clerk.md).
+The filing clerk for household paperwork. It began as one job a day; it is now four, and still an island. It has its own chapter, [26 · The filing clerk](26-the-filing-clerk.md).
 
-| Time (UTC) | Job | Type | Delivers | What it does |
-|-----------|-----|------|----------|--------------|
-| 20:20 | `tax_daily_sweep` | ⚙️ | 📱 | Sweeps the last few days of personal email for tax-relevant attachments; extracts, redacts, classifies, files each one to the right Drive folder; writes a ledger row; pings only with a count and anything it could not place |
+| Time | Job | Type | Delivers | What it does |
+|------|-----|------|----------|--------------|
+| 06:20 (every 2nd day) | `tax_sweep` | ⚙️ | 📱 | Sweeps personal email for tax-relevant attachments; extracts, redacts, classifies, files; then works its own review queue before asking me anything |
+| 03:40 | `tax_reconcile` | ⚙️ | 📱 | Nightly: the ledger against the Drive folders; silent when they agree |
+| 10:00 (1st) | `property_check` | ⚙️ | 📱 | Monthly look that prints a yearly rental check only when it is due |
+| 10:00 (1 July) | `tax_fy_pack` | ⚙️ | 📱 | Once a year: the accountant pack for the financial year that just ended |
 
-**The connection:** it is deliberately an island. It reads one mailbox, writes one Drive folder and one ledger, and shares nothing with the other lanes. Its one two-way link is me: the ping tells me what was filed and what went to review, and the review queue is how a misfiled document gets corrected.
+**The connection:** it reads one mailbox, writes one Drive folder and one ledger. Since November it has one narrow link outward: when I tell the family bot something that matters for tax (or the reverse), a short note crosses between the two, so I do not have to say it twice.
 
 ---
 
-## 🛟 OPS lane (`ops`), 15 jobs
+## 🛟 OPS lane (`ops`), 30 jobs
 
-The supervisory lane. It produces no "content"; it watches all four content lanes and keeps the fleet honest. It gets its own chapter, [09 · The ops lane](09-the-ops-lane.md), but here it is on the same clock:
+The supervisory lane. It produces no "content"; it watches all four content lanes and keeps the fleet honest. It gets its own chapter, [09 · The ops lane](09-the-ops-lane.md), and the newer machinery is in [30 · Boring on purpose](30-boring-on-purpose.md).
 
-| Time (UTC) | Job | Type | Delivers | What it does |
-|-----------|-----|------|----------|--------------|
+| Time | Job | Type | Delivers | What it does |
+|------|-----|------|----------|--------------|
 | hourly | `self_heal_watchdog` | ⚙️ | 📱 | Fixes safe/reversible failures on its own, escalates the rest |
 | hourly | `runledger_sweep` | ⚙️ | local | Sweeps every job's run record into one ledger (the fleet's flight recorder) |
+| every 15 min | `state_db_splitbrain_check` | ⚙️ | local | Tripwire for a database that has split into two copies |
 | every 30 min | `remediation_triage` | ⚙️ | local | Triages any errored jobs across all lanes |
-| every 6h | `observer_digest` | ⚙️ | 📱 | Rolling digest of fleet activity |
-| 08:00, 20:00 | `fleet_health` | ⚙️ | 📱 | The twice-daily readiness board (SITREP) |
-| 19:45 | `remediation_brain_shadow` | 🧠 | local | Shadow-mode "brain": drafts fixes, changes nothing |
-| 20:05 | `remediation_propose` | ⚙️ | 📱 | Surfaces the drafted fixes for my approval |
-| 20:15 | `cost_tracker` | ⚙️ | 📱 | Tracks daily model/API spend |
-| 20:20 | `contract_checks` | ⚙️ | 📱 | Checks cross-job contracts: feeds fresh, formats intact, invariants hold |
-| 20:35 | `morning_ops_digest` | ⚙️ | 📱 | Overnight fleet status, before the content briefs |
-| 14:45 | `starmap_bridge` | ⚙️ | local | Bridges the fleet skill-graph into memory |
-| 20:45 (Sun) | `agentmemory_insights_digest` | ⚙️ | 📱 | Weekly digest of memory-service insights |
-| 14:00 (Sun) | `bak_rotation` | ⚙️ | 📱 | Rotates backups |
-| 20:40 (Sun) | `weekly_feedback_review` | ⚙️ | 📱 | Reviews the week's 👍/👎 reply verdicts on fleet output and proposes tweaks |
-| 20:00 (Mon) | `model_price_watch` | ⚙️ | 📱 | Weekly watch on model prices/availability |
+| every 2h | `second_server_watch` | ⚙️ | 📱 | Reads a health file the fleet's second server publishes; speaks only when something is wrong |
+| every 6h | `observer_digest` | ⚙️ | local | Failures *inside* agent runs that a job's exit status cannot show |
+| every 6h | `state_db_snapshot` | ⚙️ | local | Consistent snapshots of each lane's database |
+| 8 times a day | `followthrough_check` | ⚙️ | local | After each brief and sweep: did what the bots *said* turn into a task or a calendar entry? Fixes up to five gaps, reports the rest |
+| 00:45 | `starmap_bridge` | ⚙️ | local | Bridges the fleet skill-graph into memory |
+| 04:15 | `insights_tagger` | ⚙️ | local | Tags yesterday's bot behaviour into a typed dataset |
+| 05:45 | `remediation_brain_shadow` | 🧠 | local | Shadow-mode "brain": drafts fixes, changes nothing |
+| 06:05 | `remediation_propose` | ⚙️ | local | Surfaces the drafted fixes |
+| 06:00, 18:00 | `fleet_health` | ⚙️ | local | The twice-daily readiness board (SITREP) |
+| 06:15 | `cost_tracker` | ⚙️ | local | Tracks daily model/API spend |
+| 06:20 | `contract_checks` | ⚙️ | local | Checks cross-job contracts: feeds fresh, formats intact, invariants hold |
+| 06:35 | `morning_ops_digest` | ⚙️ | local | Overnight fleet status |
+| **06:35** | **`today_digest`** | ⚙️ | local | **Builds the one "Today" message from the family and MBA task lists and sends it itself, with a button per item** |
+| 06:50 | `proptests_report` | ⚙️ | 📱 | Result of the nightly property tests; silent on a pass |
+| 07:45 | `repeat_detector` | ⚙️ | local | Did a lane say the same thing again, or contradict something settled? |
+| 08:30 | `today_attach_late` | ⚙️ | local | Adds items that landed after the Today message went out |
+| 19:00 | `correct_push` | ⚙️ | 📱 | Corrections waiting for a decision, with Apply / Reject buttons |
+| 00:00 (Mon) | `bak_rotation` | ⚙️ | local | Rotates backups |
+| 06:00 (Mon) | `model_price_watch` | ⚙️ | local | Weekly watch on model prices/availability |
+| 06:20 (Mon) | `fleet_risk_digest` | ⚙️ | local | Weekly read of where the fleet is fragile |
+| 06:25 (Mon) | `weekly_feedback_review` | ⚙️ | local | Reviews the week's 👍/👎 verdicts on fleet output and proposes tweaks |
+| 06:45 (Mon) | `agentmemory_insights_digest` | ⚙️ | local | Weekly digest of memory-service insights |
+| 19:30 (Mon) | `fleet_standup` | ⚙️ | local | What each lane hit this week, turned into lessons another lane could use |
+| 17:00 (Sun) | `fleet_retro` | ⚙️ | local | Weekly retro over job failures, model usage and critic findings |
+| 17:00 (Sun) | `correct_weekly` | ⚙️ | 📱 | Weekly nudge when mistakes were logged or an enforcement check fails |
+| 08:00 (2nd) | `insights_report` | ⚙️ | 📱 | Monthly report from the bot-behaviour dataset |
 
-**The connection:** `remediation_brain_shadow` (19:45) drafts proposed fixes, `remediation_propose` (20:05) surfaces them for a yes/no, and `morning_ops_digest` (20:35) lands the overnight verdict *before* the content briefs fire, so if the fleet broke overnight, I know before I read anything it produced.
+Look at the Delivers column: almost everything is `local`. In August most of these jobs messaged me. Now they write to files, and the few that matter are folded into one morning message or speak only on a failure. The ops lane got twice as big and quieter.
+
+**Also on the clock:** the fleet's own plumbing runs as system timers: an hourly git snapshot of every lane's code and prompts, an off-box backup, a relay that tells an external monitor each job ran, a pager, the nightly property tests, and a janitor for idle browser tabs.
 
 ---
 
@@ -202,7 +254,7 @@ flowchart TB
         em[💼 Work jobs]
         wemba[🎓 MBA jobs]
         fam[👨‍👩‍👧 Family jobs]
-        tax[🧾 Admin job]
+        tax[🧾 Admin jobs]
     end
     em -->|work bot| t1[📱 Work chat]
     wemba -->|mba bot| t2[📱 MBA chat]
@@ -214,7 +266,7 @@ flowchart TB
 
 Two things make this pleasant rather than spammy:
 1. **Separate threads** keep work/school/family/admin mentally separate, I can mute one without losing the others.
-2. **It's a two-way channel.** I reply `done: <thing>` and the relevant agent marks it complete in memory; I correct it and that's remembered. The bots aren't just broadcasting, they're a conversation. And I can *ask* on demand: a corpus query returns instantly, no scheduled job needed. For the genuinely hard questions there's an escalation prefix, `deep:`, that has the bot gather the facts cheaply and then hand them to a frontier reasoning model ([many minds, one call](18-many-minds-one-call.md)).
+2. **It's a two-way channel.** I reply `done: <thing>`, or tap a button under the message, and the relevant task is closed; I correct it and that's remembered. The bots aren't just broadcasting, they're a conversation. And I can *ask* on demand: a corpus query returns instantly, no scheduled job needed. For the genuinely hard questions there's an escalation prefix, `deep:`, that has the bot gather the facts cheaply and then hand them to a frontier reasoning model ([many minds, one call](18-many-minds-one-call.md)).
 
 ---
 
@@ -222,19 +274,19 @@ Two things make this pleasant rather than spammy:
 
 ```mermaid
 flowchart LR
-    dawn["🌅 ~20:30 UTC<br/>(my morning)"] --> briefs[Work + MBA + Family<br/>morning briefs fire<br/>after their watchers]
+    dawn["🌅 06:00-07:30<br/>(my morning)"] --> briefs[Work + MBA + Family<br/>morning briefs fire<br/>after their watchers]
     briefs --> day["☀️ daytime<br/>frequent pollers:<br/>family/relocation email,<br/>drive + canvas watchers"]
-    day --> eve["🌆 09:00-11:00 UTC<br/>EOD wraps<br/>(work, MBA)"]
-    eve --> night["🌙 03:55-04:30<br/>lane audits +<br/>drift checks (self-care)"]
-    night --> sun["📅 Sunday extras<br/>weekly synthesis, evals,<br/>podcast↔course bridge"]
+    day --> eve["🌆 19:00-21:00<br/>EOD wraps<br/>(work, MBA)"]
+    eve --> night["🌙 overnight<br/>property tests, snapshots,<br/>reconciles (self-care)"]
+    night --> sun["📅 Sunday / Monday extras<br/>weekly synthesis, evals,<br/>retros"]
     sun --> dawn
 ```
 
-Roughly: **morning = brief me**, **daytime = catch anything urgent**, **evening = wrap up**, **night = the fleet checks its own health**, **Sunday = the deeper weekly thinking**. Same loop every day, ~80 jobs, one small server, under a hundred dollars a month all in.
+Roughly: **morning = brief me**, **daytime = catch anything urgent**, **evening = wrap up**, **night = the fleet checks its own health**, **Sunday and Monday = the deeper weekly thinking**. Same loop every day, about 135 jobs, one small server.
 
 ---
 
-> 🗺️ **Want it all in one picture?** See [08 · The fleet map](08-the-fleet-map.md), every job above, every connection, and which ones ping Telegram, on a single page.
+> 🗺️ **Want it all in one picture?** See [08 · The fleet map](08-the-fleet-map.md): the jobs above grouped into clusters, every connection, and which ones ping Telegram.
 
 ---
 **Next:** [07 · How I built this →](07-how-i-built-this.md)

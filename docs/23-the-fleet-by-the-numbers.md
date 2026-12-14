@@ -4,6 +4,8 @@ Every claim in this repo ("mostly silent", "tens of dollars") is easy to write a
 
 > **Note (updated August 2026):** the fleet has since grown from the 62 jobs counted below to 82 across five lanes (plus a handful of school and household helpers on system timers); the [schedule](06-the-schedule.md) is the live picture, and the model swap that cut the API bill by two-thirds is in [10 · What it costs](10-what-it-costs.md). The numbers on this page are left as they were measured, that's the point of a date-stamped snapshot.
 
+> **Note (updated December 2026):** the fleet is now 134 scheduled jobs across five lanes (work 47, MBA 33, family 20, admin 4, ops 30), of which 17 run an agent loop, plus about 35 system timers. Between late August and mid-December the fleet's own git history recorded about 800 commits, a little over 300 of them deliberate deploys. I have **not** re-run the 30-day health and cost snapshot below for this period, so those figures remain July's. What changed and why is in [30 · Boring on purpose](30-boring-on-purpose.md).
+
 Two honesty rules up front:
 
 1. **This is a snapshot, not a benchmark.** It's one month of one person's fleet, measured by its own instruments.

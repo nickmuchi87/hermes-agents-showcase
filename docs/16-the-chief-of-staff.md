@@ -4,6 +4,8 @@ The three lanes [brief me](06-the-schedule.md) on what's coming. But a brief tha
 
 > **It tracks follow-through, not just deadlines.** The hard part isn't listing what's due, it's noticing what quietly *didn't* happen.
 
+> **December 2026:** two parts of this chapter were rebuilt after they failed in practice. What may *enter* the list is now [28 · The door](28-the-door.md), and what counts as *evidence* is now [27 · Proof, not promises](27-proof-not-promises.md). Read this chapter for the idea and those two for how it works today.
+
 ## Where the tasks come from
 
 A cheap model turns messy inputs into structured tasks (a title, a due date, which lane owns it), and de-duplicates so the same deadline arriving in two emails doesn't become two tasks.
