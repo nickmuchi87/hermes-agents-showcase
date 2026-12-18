@@ -159,7 +159,7 @@ The most time-sensitive lane. The centre of gravity is school life, bills and th
 | 07:10, 12:10, 17:10 | `weather_watch` | ⚙️ | 📱 | Bad weather crossed with the calendar: speaks only when rain or heat hits something we planned |
 | 08:00, 13:00, 18:00 | `inbox_sweep` | 🧠 | 📱 | Three daytime passes over household email for bills, notices and anything with a due date |
 | 08:15 | `money_forecast` | ⚙️ | 📱 | What is due to leave the account over the coming weeks |
-| 08:20, 13:20, 18:20 | `bill_mail_guard` | ⚙️ | 📱 | Model-free check: a bill email that is not paid, not tracked and not yet mentioned gets a task and a line |
+| every 15 min, 07:00-22:00 | `bill_mail_guard` | ⚙️ | 📱 | Model-free check: a bill email that is not paid, not tracked and not yet mentioned gets a task and a line. It also copies the amount a new bill states onto its standing bill ([chapter 27](27-proof-not-promises.md)) |
 | 12:00, 18:00 | `cos_urgent` | ⚙️ | 📱 | Pings only if something is about to fall due |
 | 13:55 | `family_lane_audit` | ⚙️ | local | Self-check |
 | 06:30 (Mon) | `family_insights_digest` | ⚙️ | 📱 | Weekly digest of what the lane has learned |
@@ -171,7 +171,7 @@ The most time-sensitive lane. The centre of gravity is school life, bills and th
 
 | When | Helper | What it does |
 |------|--------|--------------|
-| every 30 min | `receipt_close` | Reads new confirmation emails and my own replies, and closes the task they prove done, with an Undo button ([chapter 27](27-proof-not-promises.md)) |
+| every 15 min | `receipt_close` | Reads new confirmation emails and my own replies, and closes the task they prove done, with an Undo button. A receipt for a standing bill moves it to its next due date ([chapter 27](27-proof-not-promises.md)) |
 | every 30 min | `school_email_alerter` | School email → the family chat, fast |
 | hourly, daytime | `newsletter_engine` | Reads new school newsletters → tasks, a searchable archive, and a push when one of our children is named |
 | daily | `school_calendar_watch` | Watches the school's public calendar; keeps only entries for our children's year levels |

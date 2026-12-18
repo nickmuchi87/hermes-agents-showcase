@@ -156,7 +156,7 @@ flowchart TB
     sweep["🧠📱 inbox_sweep · 3 a day<br/>bills, notices, anything with a date"]:::ping
     door["⚙️📱 the door · pending_tasks<br/>bills go straight in; the rest wait:<br/>Track / Ignore"]:::ping
     cos["⚙️ 06:00 · chief_of_staff<br/>tasks + follow-through"]:::plumb
-    proof["⚙️📱 receipt_close · every 30 min<br/>a confirmation email or my own reply<br/>closes the task, with Undo"]:::ping
+    proof["⚙️📱 receipt_close · every 15 min<br/>a confirmation email or my own reply<br/>closes the task or rolls the bill, with Undo"]:::ping
     brief["⚙️📱 06:30 · daily_family_brief"]:::ping
     ahead["⚙️📱 heads-ups · 3 jobs<br/>lookahead, weather × calendar,<br/>urgent obligations"]:::ping
     money["⚙️📱 money · 4 jobs<br/>forecast, bill-mail guard,<br/>billers check, monthly reconciliation"]:::ping
