@@ -39,7 +39,7 @@ flowchart TB
     rule -->|fails| open["stays open"]
 ```
 
-- **A confirmation email.** Every 30 minutes a job reads new mail, and a model is asked whether a message proves one of the open tasks is done. It must return a quote. The script then checks the quote is actually in the email. A summary of the email is not a quote.
+- **A confirmation email.** Every 15 minutes a job reads new mail, and a model is asked whether a message proves one of the open tasks is done. It must return a quote. The script then checks the quote is actually in the email. A summary of the email is not a quote.
 - **My own reply.** A "reply to…" task carries the email thread it came from. When I have had the last word on that thread, the task is done. No model is needed for this one.
 - **Mail I sent.** Sometimes I answer in a fresh email instead of replying. The sent-mail check covers that, with the tightest rules of the four: the task must be about sending something, the quote must be at least a few words long, the email or its subject must share a word with the task's title, and the email must be newer than the task.
 - **A submission timestamp**, as above.
@@ -60,6 +60,23 @@ The fleet sends one "Today" message each morning: the open items from the family
 
 So the small program that listens for button taps also checks the task lists every two minutes. When a task in this morning's message has been closed anywhere else (by a tap in another chat, by an email, by the learning platform) it edits the message in place and moves that item under "Handled", marked "done (from email)" when email was the proof. I can glance at one message at any time of day and it is right.
 
+## The bills that come back every month
+
+The first version closed one-off tasks only. Rent, power and gas are *standing* bills: rows that never close, and move to their next due date when I pay. The closer never offered those rows to the judge. One morning in December I paid three bills, the receipts arrived, and nothing was ticked. Three changes followed.
+
+- **A receipt moves a standing bill on.** When the receipt shows the amount the bill states, the bill rolls to its next due date, the same result as me saying "done". The guard that stops a bill being rolled twice by hand also counts a roll made from a receipt. Undo puts the old date back.
+- **One bill paid in parts.** A pay-later provider sent two receipts, 36 minutes apart, for one bill. Emails from the same sender with the same subject, inside a day, that each say a payment arrived and together add up to the bill, close it once. An email can be a part of only one bill.
+- **A bill that states no amount.** It closes only when the quote is the biller saying the payment arrived and the task names that biller. "Your payment is scheduled" is not that.
+
+Then there was the amount itself. A new gas bill came in at less than half the previous one. The standing row still showed the old figure, so the receipt for the new figure could not match. The bill-email guard now reads the amount a new bill states and copies it onto the standing bill, and tells me in one line. It does this only when the email names one account number, one open standing bill carries that number, and the email states one labelled amount. Anything less clear changes nothing.
+
+Where it writes mattered as much as what. A standing bill's amount is owned by a list file, and a morning job copies that list over the task store. My first version changed the task store only, so the new amount would have been gone by 06:00. The guard now writes the list first. It is the Undo lesson again: **store the correction where the thing that will overwrite it reads.**
+
+Two more things from that day:
+
+- **A second reader earns its keep.** I had a second model review the change with only the code in front of it. It found nine real defects. The best one: a reminder for the *rest* of a bill ("your next payment of X is due") was counted as the second part of a split payment, because the remaining balance is, by arithmetic, exactly the total minus the part paid.
+- **Read the contract before changing the list.** The power bill was listed as monthly, and a "missing" November bill looked like a problem. The contract summary in the inbox said bills come every three months. The list was wrong, not the retailer. Checking took one search; I want the bot to do that search itself before it asks me.
+
 ## How strict is too strict?
 
 A judge that never closes anything is useless, so I checked. Over two weeks the confirmation judge read 192 emails and said "not done" to 188. That sounds harsh until you read them: 178 were newsletters and unrelated mail, and the one real miss in the sample was a bug in the code around the judge, already fixed. The judge was not too strict. Its *search* was too broad, which costs a little money and no accuracy.
@@ -69,6 +86,7 @@ That check took ten minutes and replaced an argument I would otherwise have had 
 ## What it still cannot see
 
 - **Anything that leaves no email.** A bank transfer, a web form, a phone call. Those tasks stay open until I tap Done.
+- **Standing bills are one day old.** The roll from a receipt has happened once for real (the rent). The amount copy has not yet met a real new bill.
 - **The newest paths are tested, not proven.** The reply and sent-mail closers, the sticky Undo and the self-editing Today message went live in December with a few dozen automated checks each. At the time of writing, no real task had yet been closed by the newest two. I will know they work when they have been wrong once and the Undo held.
 
 ## Takeaways
