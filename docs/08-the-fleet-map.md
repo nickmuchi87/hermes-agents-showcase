@@ -27,8 +27,8 @@ The fleet is about 135 jobs, so one all-in-one graph renders too small to read o
 ```mermaid
 flowchart LR
     SRC["📡 SOURCES<br/>Gmail×3 · Calendar · Drive ·<br/>markets / IMF / ratings / press ·<br/>research · podcasts · Canvas"]:::src
-    WORK["💼 WORK · 47 jobs<br/>markets · credit · flows · research"]:::work
-    MBA["🎓 MBA · 33 jobs<br/>coursework · deadlines · proof"]:::mba
+    WORK["💼 WORK · 46 jobs<br/>markets · credit · flows · research"]:::work
+    MBA["🎓 MBA · 34 jobs<br/>coursework · deadlines · proof"]:::mba
     FAM["👨‍👩‍👧 FAMILY · 20 jobs + school helpers<br/>school · bills · calendar"]:::fam
     ADM["🧾 ADMIN · 4 jobs<br/>paperwork → Drive"]:::adm
     OPS["🛟 OPS · 30 jobs<br/>watches the content lanes"]:::ping
@@ -66,7 +66,7 @@ flowchart LR
 
 Three content lanes write into one shared memory, a fourth (admin) deliberately keeps to itself, and all four speak through separate bots; the ops lane sits above and watches all four. Now the detail, one lane at a time.
 
-### Zoom 2a, 💼 WORK lane (47 jobs)
+### Zoom 2a, 💼 WORK lane (46 jobs)
 
 The pattern to notice: a stack of cheap **watchers** gather data first, then **one** brief reads all of it. The evening repeats the shape in miniature. New since August: a layer of **datasets** that the weekly and monthly jobs read. Green nodes surface to me.
 
@@ -81,7 +81,7 @@ flowchart TB
     eve["⚙️🧠 evening scans · 3 jobs<br/>X scan, regional headlines, press"]:::plumb
     eod["🧠📱 19:00 · em_eod_nudge<br/>end-of-day wrap"]:::ping
     crit["⚙️ 19:25 · critic re-reads the wrap<br/>19:40 · archive"]:::plumb
-    pod["⚙️📱 podcasts + newsletters · 5 jobs<br/>queue sync, listening picks, synthesis<br/>three nights a week, quant picks"]:::ping
+    pod["⚙️📱 podcasts + newsletters · 4 jobs<br/>queue sync, course context, synthesis<br/>three nights a week, quant picks"]:::ping
     wk["⚙️🧠📱 weekly + monthly · 11 jobs<br/>flow rotation, week synthesis, AI-in-investing note,<br/>news review, fund-range reviews, dataset reports"]:::ping
     hk["⚙️ housekeeping · 3 jobs<br/>lane audit, skill drift, dashboard check"]:::plumb
     mem[("🧠 memory")]:::mem
@@ -106,7 +106,7 @@ flowchart TB
     classDef bot fill:#e3f2fd,stroke:#1565c0,color:#0d47a1,stroke-width:2px;
 ```
 
-### Zoom 2b, 🎓 MBA lane (33 jobs)
+### Zoom 2b, 🎓 MBA lane (34 jobs)
 
 Three clusters: the **study help**, the **task list and its proof**, and the **door** that decides what may enter the list at all. Canvas sits above all of it as the source of truth.
 
@@ -122,6 +122,7 @@ flowchart TB
     shelf["⚙️📱 reading_shelf · hourly<br/>is every reading in my Drive folder?"]:::ping
     kb["⚙️📱 course knowledge graph · 3 jobs<br/>Drive watch, new files in, weekly insights"]:::ping
     synth["⚙️ Mon · weekly_synthesis<br/>model panel + chair write course notes"]:::agent
+    podc["⚙️📱 Sun · podcast_weekly_card<br/>top 10 of the listen-queue, with buttons"]:::ping
     guard["⚙️ the rest · 6 jobs<br/>matching eval, lane audit, calendar sync,<br/>lookahead, tagger + monthly report"]:::plumb
     mem[("🧠 shared memory")]:::mem
     bot(["🤖 MBA bot"]):::bot
@@ -135,6 +136,7 @@ flowchart TB
     study --> bot
     shelf --> bot
     kb --> bot
+    podc --> bot
     kb --> mem
     synth --> mem
     guard -. "self-check" .-> mem

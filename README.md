@@ -79,7 +79,7 @@ The most useful numbers are not vanity metrics, so I keep **current scale** sepa
 
 ### Current scale — December 2026
 
-- **134 scheduled workflows** across five lanes (work 47, MBA 33, family 20, admin 4, ops 30), plus about 35 plain system-timer helpers
+- **134 scheduled workflows** across five lanes (work 46, MBA 34, family 20, admin 4, ops 30), plus about 35 plain system-timer helpers
 - **17 of the 134 run an agent loop**; the other 117 are scripts
 - Four content lanes + one supervisory ops lane
 - A 30-chapter public field guide
