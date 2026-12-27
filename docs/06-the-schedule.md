@@ -17,7 +17,7 @@ And three **delivery targets**:
 
 ---
 
-## 💼 WORK lane (`em`), 47 jobs
+## 💼 WORK lane (`em`), 46 jobs
 
 The busiest lane. Notice the **pattern**: cheap no-agent "watcher" scripts run *first* and write data locally; then the morning brief runs and reads everything they gathered. The evening has the same shape in miniature. What is new since August is a third layer: **datasets**. Fund flows, debt-office tenders, a repo benchmark and tagged news are collected every day into small files, and weekly and monthly jobs read those files instead of the open web.
 
@@ -57,7 +57,6 @@ The busiest lane. Notice the **pattern**: cheap no-agent "watcher" scripts run *
 | 18:00 | `podcast_queue_sync` | ⚙️ | 📱 | Syncs the shared podcast listen-queue + my ratings |
 | 18:20 | `press_scan_pm` | ⚙️ | local | Evening financial-press scan → file |
 | **19:00 (Mon-Fri)** | **`em_eod_nudge`** | 🧠 | 📱 | **End-of-day wrap: what moved, what needs me tomorrow** |
-| 19:10 (Mon-Fri) | `eod_listening` | ⚙️ | local | Tonight's listening picks, sent as their own message so the wrap cannot reword them |
 | 19:25 (Mon-Fri) | `em_eod_critic` | ⚙️ | local | A second model re-reads the wrap against its sources; speaks only on a finding |
 | 19:40 (Mon-Fri) | `em_eod_archive` | ⚙️ | local | Saves the EOD wrap to memory |
 | 22:00 (Sun/Wed/Fri) | `podcast_weekly_synthesis` | ⚙️ | 📱 | Cross-episode podcast synthesis → a 2-min read |
@@ -94,7 +93,7 @@ flowchart LR
 
 ---
 
-## 🎓 MBA lane (`wemba`), 33 jobs
+## 🎓 MBA lane (`wemba`), 34 jobs
 
 Study help on top, and under it a thick layer of guardrails that keep the task list honest: Canvas is the source of truth for course work, and nothing else is allowed to contradict it. Two of those guardrails have their own chapters: [27 · Proof, not promises](27-proof-not-promises.md) and [28 · The door](28-the-door.md).
 
@@ -127,6 +126,7 @@ Study help on top, and under it a thick layer of guardrails that keep the task l
 | 19:30 | `study_brief` | 🧠 | 📱 | A study partner's brief for the next class: the argument to walk in with, not the timetable |
 | 20:45 | `kb_drive_watch` | ⚙️ | 📱 | New course files → the course knowledge graph |
 | 21:00 | `wemba_eod_nudge` | 🧠 | local | End-of-day: tomorrow's prep |
+| 18:05 (Sun) | `podcast_weekly_card` | ⚙️ | local | The top 10 of the podcast queue as one card with buttons, sent as its own message; replaced the work lane's nightly picks ([22](22-the-queue-that-learns-my-taste.md)) |
 | 18:10 (Sun) | `kb_insights_weekly` | ⚙️ | 📱 | Weekly insights from the course knowledge graph |
 | 20:00 (Sun) | `matcher_eval` | ⚙️ | 📱 | Runs the labeled matching-eval regression suite |
 | **08:00 (Mon)** | **`weekly_synthesis`** | ⚙️ | origin | A model panel writes the week's citation-checked course notes; a stronger model chairs the panel against the sources |
